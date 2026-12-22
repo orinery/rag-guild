@@ -1,0 +1,25 @@
+Bundled license information:
+
+@langchain/core/dist/utils/fast-json-patch/src/helpers.js:
+  /*!
+  * https://github.com/Starcounter-Jack/JSON-Patch
+  * (c) 2017-2022 Joachim Wester
+  * MIT licensed
+  */
+
+@langchain/core/dist/utils/fast-json-patch/src/core.js:
+@langchain/core/dist/utils/fast-json-patch/src/duplex.js:
+  /*!
+  * https://github.com/Starcounter-Jack/JSON-Patch
+  * (c) 2013-2021 Joachim Wester
+  * MIT license
+  */
+
+mustache/mustache.mjs:
+  /*!
+   * mustache.js - Logic-less {{mustache}} templates with JavaScript
+   * http://github.com/janl/mustache.js
+   */
+
+@langchain/core/dist/utils/sax-js/sax.js:
+  /*! http://mths.be/fromcodepoint v0.1.0 by @mathias */
