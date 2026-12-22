@@ -1,0 +1,63 @@
+#hall{isolation:isolate;background:#29170f}
+#backdrop{position:absolute;z-index:-2;top:30%;left:50%;transform:translate(-50%,-30%);width:max(100%,200dvh,1080px);aspect-ratio:2;background:url(halls.webp) 50% 0/100% 200% no-repeat}
+#hall[data-room="1"] #backdrop{background-image:url(hall.png);background-size:cover;background-position:50% 35%}
+#hall[data-room="2"] #backdrop{background-position:50% 100%}
+#hall:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#210d0675,transparent 20%,transparent 60%,#1d09068c);box-shadow:inset 0 0 55px #24090055}
+#dust{pointer-events:none}
+#guildTools{position:absolute;display:grid;gap:10px;left:3%;top:clamp(106px,16%,180px)}
+.plaque,.person,.partner,.crewHead,.routeBtns,.logEntry{display:flex;align-items:center;gap:12px}
+.plaque{padding:9px 15px 9px 10px;color:#ffe8b7;background:linear-gradient(112deg,#462216f7,#23140ef2);box-shadow:0 0 0 3px #33170e,0 5px 0 #20110acc,inset 0 2px #935631;border:2px solid #dba954;text-align:left;margin:3px}
+.plaque small,.person small,.partner small,.rankLine small{display:block;font-weight:400}
+.plaque small{color:#fbd38e}.plaque svg{margin:0 3px}.plaque>b,.plaque .face{width:40px;height:40px;text-align:center}
+.plaque>b{font:bold 23px/37px Georgia;color:#ffe286;background:#155540;border:2px solid #edc572;border-radius:50%}
+.face{display:inline-block;flex:none;width:64px;height:64px;background:url(portraits.webp) var(--x) var(--y)/300% 300%;border-radius:50%;box-shadow:0 0 0 2px #f5c170,0 0 0 4px #593722;vertical-align:middle}
+.hearts{color:#af3325;letter-spacing:2px;font-size:18px;line-height:1}.plaque .hearts{color:#ff947e;font-size:14px}
+.crewHead,.partner{justify-content:space-between;padding:10px 14px;margin-bottom:14px;background:#ead19b;border-radius:8px}
+.partner>div{flex:1}.partner .face{width:52px;height:52px}.partner small{display:inline;margin-left:8px}.partner button{flex:none}
+.crewGrid,.hallGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.member,.hallGrid section{margin:0;display:flex;flex-direction:column}
+.member{gap:12px;padding:18px}.member>p{margin:0}.member>button{margin-top:auto}.waiting{filter:grayscale(.9);opacity:.8}
+.hallView{aspect-ratio:2;background:url(halls.webp) 50% 0/100% 200%;border-radius:6px;box-shadow:0 0 0 2px #865528;margin-bottom:14px}
+.hall1{background:url(hall.png) center 36%/cover}.hall2{background-position:50% 100%}
+.hallGrid section>b{margin-top:auto}.rankLine{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.rankLine>span{padding:9px 0;background:#ead6b2;text-align:center;font-weight:800;border-radius:5px}
+.rankLine .earned{background:#15513e;color:#ffdf94}
+.rebuilt{max-width:780px;margin:auto;text-align:center}.rebuilt .hallView{animation:restore .7s ease-out}
+@keyframes restore{from{filter:brightness(1.7);opacity:.25}}
+#panel:has(.expedition){width:min(830px,96%)}
+main:has(.expedition){padding:0}
+.landscape,.logPic{background:url(scenery.webp) var(--sx) var(--sy)/200% 300%}
+.landscape{position:relative;height:clamp(158px,32dvh,335px);overflow:hidden;background:none;isolation:isolate;border-bottom:4px solid #966239}
+.landscape:before{content:"";position:absolute;z-index:-1;top:50%;left:0;transform:translateY(-50%);width:100%;aspect-ratio:1;background:url(scenery.webp) var(--sx) var(--sy)/200% 300%}
+.landscape:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -45px 65px #12090944;pointer-events:none}
+.place,.stamp{position:absolute;top:14px;left:14px;padding:5px 12px;font-size:14px;background:#20120bd9;color:#ffedbc;border:1px solid #ecb965;border-radius:6px}
+.stamp{top:auto;bottom:14px;left:auto;right:14px;background:#16523e;border:2px solid #ffd177;font-size:20px;transform:rotate(-4deg);animation:stamp 1.4s both;z-index:2}
+.turnBack .stamp{background:#852e19}
+.walker{position:absolute;width:clamp(65px,12%,98px);bottom:10%;left:60%;animation:march 1.35s linear;filter:drop-shadow(0 3px 1px #29160d55)}
+.walker svg{fill:#302034;width:100%;height:auto;margin:0;overflow:visible}
+.turnBack .walker{left:12%;transform:scaleX(-1);animation-name:retreat}
+.leg{transform-origin:11px 12px;animation:step .28s steps(3) alternate 5}.leg.back{animation-direction:alternate-reverse}
+.stride{animation:bob .28s steps(2) 5}
+@keyframes march{from{left:4%}}
+@keyframes retreat{0%{left:4%;transform:scaleX(1)}49%{left:42%;transform:scaleX(1)}50%{left:42%;transform:scaleX(-1)}}
+@keyframes bob{50%{transform:translateY(-1px)}}@keyframes step{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes stamp{0%,83%{opacity:0;transform:scale(1.3) rotate(-10deg)}}
+.debrief{padding:16px 22px 20px}.debrief .person{padding:7px 4px 17px;gap:18px}.person p{margin:4px 0}.debrief section{margin-bottom:8px}
+.rewards,.routeBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.rewards{justify-content:flex-start}.rewards b{background:#fff2c0;border:1px solid #c89755;padding:4px 8px;border-radius:5px;font-size:14px}
+.logEntry{width:100%;margin:0 0 12px;text-align:left;padding:9px;background:#fff3d3}
+.logEntry b{margin-left:auto;color:#185640}.logPic{width:68px;aspect-ratio:1;border-radius:5px;flex:none}
+@media(max-width:930px){.crewGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ #guildTools{top:75px;left:2%;right:2%;display:flex;justify-content:space-between;gap:2px}
+ .plaque{padding:5px;gap:6px;font-size:14px;justify-content:center;flex:auto;box-shadow:0 0 0 2px #361506}
+ .plaque small{display:none}.plaque svg,.plaque .face,.plaque>b{width:24px;height:24px;font-size:15px;line-height:20px;margin:0}
+ .hallGrid{grid-template-columns:1fr}.rankLine{grid-template-columns:repeat(4,1fr)}.partner small{display:block;margin:0}
+ .partner{padding:10px;gap:8px}.partner button{padding:7px}.partner .face{width:38px;height:38px}
+ .debrief{padding:10px 12px 15px}.debrief .face{width:52px;height:52px}.routeBtns{gap:0}.routeBtns button{padding:7px 9px}
+ .landscape{height:min(49vw,235px)}.stamp{font-size:16px;bottom:8px}.place{top:8px}
+ .crewHead{flex-direction:column;align-items:start}.crewHead button{align-self:stretch}
+}
+@media(max-width:600px){.crewGrid{grid-template-columns:1fr}#hall{min-height:620px}#backdrop{width:max(1240px,200dvh)}}
+@media(max-height:715px) and (min-width:761px){#guildTools{top:85px;gap:4px}.plaque{padding:6px 10px}.plaque small{display:none}}
+@media(max-height:540px) and (orientation:landscape){.landscape{height:145px}#hall{min-height:585px}}
+@media(prefers-reduced-motion:reduce){.walker,.stamp,.leg,.stride,.rebuilt .hallView{animation:none}}
