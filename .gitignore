@@ -1,0 +1,68 @@
+# Local credentials and environment overrides
+.env
+.env.*
+.envrc
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+secrets/
+credentials*.json
+service-account*.json
+
+# Sites deployment metadata and local deployment tools
+.openai/
+.sites-runtime/
+.sites-checkout/
+.wrangler/
+.vercel/
+
+# Node and Python development
+node_modules/
+.npm/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+*.log
+
+# Local RAG inputs, vector stores, exports and playtest output
+data/
+uploads/
+exports/
+private/
+.local/
+.chroma/
+chroma_db/
+faiss_index/
+*.faiss
+*.sqlite*
+*.db
+*.jsonl
+*.pdf
+*.csv
+*.xlsx
+*.xls
+*.tsv
+*.zip
+royal-rag*.md
+playwright-report/
+test-results/
+
+# Fictional, distributable training fixtures in the static game
+!dist/expedition.pdf
+!dist/expedition.csv
+
+# Editors and desktop files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
