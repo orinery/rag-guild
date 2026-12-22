@@ -9,12 +9,13 @@ const art=[
 '...yyyyy.../..ywwyyyy../.ywwyybyyy./.ywyybbyyy./.yyyybbyyy./.yyyybbyyy./.yyyyybyyy./..yyyyyyy../...bbbbb...']
 function icon(i){return '<svg aria-hidden="true" viewBox="0 0 11 11" shape-rendering="crispEdges">'+art[i].split('/').map((r,y)=>[...r].map((a,x)=>a==='.'?'':'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+({y:'#ffc34c',b:'#864420',w:'#fff3be',c:'#48c9e2',g:'#149673',p:'#a76ef2',r:'#df4635'})[a]+'"/>').join('')).join('')+'</svg>'}
 let key='ragGuild3',freshState=()=>({done:[],up:[],seen:[],logs:{},last:0}),state=JSON.parse(localStorage.getItem(key)||'null')||freshState(),save=()=>localStorage.setItem(key,JSON.stringify(state)),stage,c,draft,prev,result
-const count=()=>state.done.length,gold=()=>100+count()*40-state.up.length*60,level=()=>1+Math.floor(count()/3),next=()=>Math.min(count(),scenes.length-1)
+const count=()=>state.done.length,gold=()=>100+count()*40-state.up.length*60-hallCost(),level=()=>1+Math.floor(count()/3),next=()=>Math.min(count(),scenes.length-1)
 const btn=(t,fn,cl='')=>'<button class="'+cl+'" onclick="'+fn+'">'+t+'</button>'
 function home(){
+guildHUD()
 $('hud').innerHTML='<div class="brand">'+icon(0)+'<div>RAG GUILD<small>모험가 길드</small></div></div><div class="stats"><b>Lv. '+level()+'</b><span>'+icon(5)+' 명성 '+count()*5+'</span><span>'+icon(6)+gold()+' G</span></div>'+'<button aria-label="길드 설정" class="gear" onclick="settings()">⚙</button>'
 let s=scenes[next()]
-$('talk').innerHTML='<strong>길드 안내원 · 리아</strong><div><b>'+(count()===21?'최종 의뢰 완료':'Chapter '+(s[0]===8?'Final':s[0]+1)+'　'+chapters[s[0]])+'</b><p>'+(count()===21?'우리 길드가 대륙 최고로 인정받았어요!':count()?s[3]:'어서 오세요, 길드장님! 첫 의뢰가 도착했어요.<br>저와 함께 길드의 명성을 되찾아 볼까요?')+'</p></div>'+btn(count()===21?'업적 보기':count()?'다음 의뢰':'의뢰 시작',count()===21?'growth()':'start('+next()+')','gold')
+$('talk').innerHTML='<strong>길드 안내원 · 리아</strong><div><b>'+(count()===21?'최종 의뢰 완료':'Chapter '+(s[0]===8?'Final':s[0]+1)+'　'+chapters[s[0]])+'</b><p>'+(count()===21?'우리 길드가 대륙 최고로 인정받았어요!':count()?s[3]:'길드장님, 폐업 직전에 첫 손님이 오셨어요!<br>핀의 첫 원정, 이번엔 꼭 성공시켜 봐요.')+'</p></div>'+btn(count()===21?'업적 보기':count()?'다음 의뢰':'의뢰 시작',count()===21?'growth()':'start('+next()+')','gold')
 document.getElementById("special")?.remove();document.getElementById("talk").insertAdjacentHTML('beforebegin','<button id="special" onclick="royal()">'+icon(1)+(state.royal?.won?'왕실 특별 의뢰 · 완료':'왕실 특별 의뢰')+'</button>')
 $('nav').innerHTML=['의뢰 게시판','길드 시설','자유 실험','학습 도감','길드 업적'].map((v,i)=>btn(icon(i+1)+v,['board()','facilities()','start(-1)','book()','growth()'][i])).join('')
 }
@@ -25,14 +26,14 @@ $('body').innerHTML=html
 if(!$('panel').open)$('panel').showModal()
 $('body').scrollTop=0}
 function closePanel(){$('panel').close();home()}
-function settings(){show('길드 설정','<h3>브라우저 자동 저장</h3><p>완료한 의뢰, 설정, 최근 실험과 도감은 이 기기에 저장됩니다. 브라우저 데이터를 삭제하면 기록이 사라집니다.</p><p>외부 AI를 호출하지 않습니다. 글자 단위 분할과 코사인 유사도 계산은 실제로 수행하고, 본편은 사전 기반 벡터를, LangChain 공방은 단어 빈도 벡터를 사용합니다. 답변은 규칙 기반입니다.</p>'+btn('진행도 초기화','resetGame()'))}
+function settings(){show('길드 설정 · Ver 2.0','<h3>브라우저 자동 저장</h3><p>완료한 의뢰, 설정, 최근 실험과 도감은 이 기기에 저장됩니다. 브라우저 데이터를 삭제하면 기록이 사라집니다.</p><p>외부 AI를 호출하지 않습니다. 글자 단위 분할과 코사인 유사도 계산은 실제로 수행하고, 본편은 사전 기반 벡터를, LangChain 공방은 단어 빈도 벡터를 사용합니다. 답변은 규칙 기반입니다.</p>'+btn('진행도 초기화','resetGame()'))}
 function resetGame(){if(confirm('모든 의뢰와 학습 기록을 지울까요?')){if(typeof clearLab==="function")clearLab();state=freshState();save();closePanel()}}
 const areas=['나무문 마을','왕립 서고','서리 협곡','은빛 숲','새벽 초원','사냥터','적월 신전','길드 본부','왕도']
 function board(){show('의뢰 게시판 · '+count()+' / 21',btn('LangChain 마법 공방','lcOpen()','green')+btn('왕실 특별 의뢰 · 탐험 통계 챗봇','royal()','green')+chapters.map((t,i)=>'<section><small>'+(i===8?'FINAL':'CHAPTER '+(i+1))+' · '+areas[i]+'</small><h3>'+t+'</h3>'+scenes.map((s,n)=>s[0]!==i?'':n<=count()?btn((state.done.includes(n)?'✓ ':'')+s[2],'start('+n+')',n===count()?'green':''):'<button disabled>잠김 · '+s[2]+'</button>').join('')+'</section>').join(''))}
 const upgrades=['기록 분할 작업대','의미 지도','지식 보관소'],perks=['분할 크기 상한 160 → 240자','검색 후보 전체의 벡터 성분 공개','이전 실험 기록 2 → 8회 보관']
-function facilities(){show('길드 시설 · '+gold()+' G',upgrades.map((t,i)=>'<section><h3>'+icon(i+2)+t+'</h3>'+perks[i]+'<p>'+(count()<i+2?'의뢰 '+(i+2)+'개 완료 시 개방':state.up.includes(i)?'강화 완료':gold()<60?'60 G 필요':btn('60 G 강화','upgrade('+i+')'))+'</p></section>').join(''))}
-function upgrade(i){state.up.push(i);save();home();facilities()}
-function growth(){show('길드 업적','<section><h3>'+((state.chainDone||[]).length===4?'🏆':'◇')+' 체인 수리공 · LangChain</h3>수리 '+(state.chainDone||[]).length+' / 4건 '+btn('공방 열기','lcOpen()')+'</section>'+(state.royal?.won?'<section>🏆 왕실 통계관 · 특별 의뢰 완료</section>':'')+'<section><h3>Lv. '+level()+'　명성 '+count()*5+'　'+gold()+' G</h3>누적 경험치 '+count()*100+' XP <progress max="2100" value="'+count()*100+'"></progress></section>'+[1,5,8,15,21].map((n,i)=>'<section><h3>'+(count()>=n?'🏆 ':'◇ ')+['첫 번째 구원','서고지기','현명한 안내원','길드 감사관','대륙 최고의 모험가 길드'][i]+'</h3>의뢰 '+Math.min(n,count())+' / '+n+'개 완료</section>').join(''))}
+function facilities(){show('길드 시설 · '+gold()+' G',btn('접수처 재건','construction()','green')+upgrades.map((t,i)=>'<section><h3>'+icon(i+2)+t+'</h3>'+perks[i]+'<p>'+(count()<i+2?'의뢰 '+(i+2)+'개 완료 시 개방':state.up.includes(i)?'강화 완료':gold()<60?'60 G 필요':btn('60 G 강화','upgrade('+i+')'))+'</p></section>').join(''))}
+function upgrade(i){if(state.up.includes(i)||gold()<60||count()<i+2)return;state.up.push(i);save();home();facilities()}
+function growth(){show('길드 업적','<section><h3>'+ranks[rankAt(count())]+'등급 · '+halls[hallLevel()][0]+'</h3>동료 '+crew.filter((_,i)=>unlocked(i)).length+' / 7명　편지 '+crew.filter((_,i)=>bondList(i).length>=3).length+' / 7통　원정 '+(state.tripCount||0)+'회</section><section><h3>'+((state.chainDone||[]).length===4?'🏆':'◇')+' 체인 수리공 · LangChain</h3>수리 '+(state.chainDone||[]).length+' / 4건 '+btn('공방 열기','lcOpen()')+'</section>'+(state.royal?.won?'<section>🏆 왕실 통계관 · 특별 의뢰 완료</section>':'')+'<section><h3>Lv. '+level()+'　명성 '+count()*5+'　'+gold()+' G</h3>누적 경험치 '+count()*100+' XP <progress max="2100" value="'+count()*100+'"></progress></section>'+[1,5,8,15,21].map((n,i)=>'<section><h3>'+(count()>=n?'🏆 ':'◇ ')+['첫 번째 구원','서고지기','현명한 안내원','길드 감사관','대륙 최고의 모험가 길드'][i]+'</h3>의뢰 '+Math.min(n,count())+' / '+n+'개 완료</section>').join(''))}
 home()
 const terms=[
 ['LLM','길드 안내원','다음 토큰을 예측하며 문장을 만드는 언어 모델','답변 생성','유창해도 사실과 다를 수 있어요','검색 자료로 상담 답변 작성'],
@@ -90,6 +91,7 @@ function draw(){
 let s=scenes[stage],ch=current(),full=ch>=7,a=ask[c.q]
 let group=(n,t,html)=>full||ch===n?'<details '+(ch===n||ch===8&&n===4||ch===9&&n===2?'open':'')+'><summary>'+t+'</summary>'+html+'</details>':''
 show(s?'CH. '+(ch===8?'Final':ch+1)+' · '+s[2]:'자유 실험',`
+${s?guideCard():''}
 <div class="pipeline">${['감정 Parsing','분할 Chunking','지도 Embedding','보관 Vector DB','검색 Retriever','생성 LLM','검증 Evaluation'].map((t,i)=>'<span class="'+(ch===i+1||ch===0&&i===5?'focus':'')+'">'+t+'</span>').join('')}</div>
 ${s?'<p class="story"><b>리아</b>　'+s[3]+'</p>':'<select aria-label="실험 의뢰" onchange="start(-1,+this.value,true)">'+ask.map((v,i)=>'<option value="'+i+'" '+(i===c.q?'selected':'')+'>'+v[1]+'</option>').join('')+'</select>'}
 <h3>${a[0]}　“${a[1]}”</h3>
@@ -105,7 +107,7 @@ ${group(6,'안내원 지시 · Prompt','<textarea aria-label="생성 프롬프�
 <details><summary>이번 의뢰의 기술 용어</summary>${terms.slice(ch>0&&ch<9?boundaries[ch-1]:0,boundaries[ch]||24).map(([t,g,d,r,w])=>'<p><b>'+g+' · '+t+'</b><br>'+d+'. '+w+'</p>').join('')}</details>
 </div><div><div id="hits"></div><div id="history"></div></div></div>
 <div id="out"></div>
-<div class="actions">${btn('다시 설정','start(stage,c.q,true)')}${s?btn('힌트','hint()'):''}${btn(s?'답변 제출':'실험 실행','submitRun()','green')}</div>
+<div class="actions">${btn('다시 설정','start(stage,c.q,true)')}${s?btn('힌트','hint()'):''}${btn(s?'원정 출발':'실험 실행','submitRun()','green')}</div>
 <small>교육용 모의 실험 · 실제 문자 분할과 코사인 계산을 사용합니다. 의미 벡터는 사전 기반이며 안내원은 규칙으로 답합니다.</small>`)
 live()}
 function ref(i){return docs[i][0]+' · '+docs[i][1]+' p.'+docs[i][2]+' · '+(old(i)?'구판 1023':'1024')}
@@ -122,6 +124,10 @@ let q=vec(c.query,c.sem),points=[...r.all.slice(0,6)],dots=[{score:1,id:'Q',v:q}
 $('map').innerHTML='<p>'+esc(c.query)+'</p><div class="plot">'+dots.map((x,i)=>'<b style="left:'+(6+x.score*85)+'%;top:'+(7+i*13)+'%">'+(i||'Q')+'</b>').join('')+'</div><small>가로는 질문 Q와의 유사도(0~1), 세로는 표시 순서입니다. 실제 임베딩은 대개 고차원이며 여기서는 '+q.length+'개 개념의 수치 벡터를 2차원에 요약합니다.</small>'+points.map((x,i)=>'<p>'+(i+1)+' · '+x.score.toFixed(2)+'　'+x.str+'</p>').join('')}
 $('hits').innerHTML='<section><h3>전달 기록 · Context　'+r.ctx.length+'개</h3>'+(c.rag?r.hits.map(x=>'<label class="hit"><input type="checkbox" '+(!c.skip.includes(x.id)?'checked':'')+' onchange="context(\''+x.id+'\',this.checked)"><b>'+x.score.toFixed(3)+'</b>　#'+x.id+' '+(c.meta?ref(x.i):'서지 누락')+'<div>'+x.str+'</div>'+(ch===4||state.up.includes(1)?'<small>Vector ['+x.v.join(', ')+']</small>':'')+'</label>').join('')||'조건을 만족하는 기록이 없어요.':'검색을 끈 상태입니다.')+'</section>'+(state.up.includes(1)?'<details><summary>전체 후보 벡터</summary>'+r.all.map(x=>'<p>'+x.id+' ['+x.v.join(', ')+']</p>').join('')+'</details>':'')
 $('history').innerHTML=(state.logs[logKey()]||[]).map((x,i)=>'<details '+(i?'':'open')+'><summary>실험 기록 · '+(i+1)+'회 전</summary>'+esc(x)+'</details>').join('')
+if(stage>=0&&$('liveAdvice')){
+ let i=guide(stage)
+ $('liveAdvice').innerText=bondList(i).length>=2?fieldAdvice(i,r):crew[i][4]
+}
 $('out').innerHTML=result||''}
 function submitRun(){
 let r=evaluate(c,stage),n=stage,win=!r.why,first=win&&n>=0&&!state.done.includes(n)
@@ -131,4 +137,7 @@ let logs=state.logs[logKey()]||[]
 logs.unshift('크기 '+c.size+' · 겹침 '+c.over+' · K '+c.k+' · 임계값 '+c.min+' | '+(c.rag?'RAG':'LLM')+' | '+c.query+' | '+c.prompt+' | 검색 '+(c.rag?r.hits:[]).map(x=>x.id+' ('+x.score.toFixed(2)+')').join(', ')+' | 전달 '+r.ctx.map(x=>x.id).join(', ')+' | '+r.answer+' · '+cite)
 state.logs[logKey()]=logs.slice(0,state.up.includes(2)?8:2)
 result='<section class="'+(win?'success':'fail')+'"><h3>'+ (win?n<0?'검증 통과':n===20?'대륙 최고의 모험가 길드 달성!':'의뢰 성공':'의뢰 재검토')+'</h3><b>리아 · LLM　'+r.answer+'</b><p>출처 · Citation　'+cite+'</p>의뢰 검증 · RAG Evaluation　'+(r.why||'근거와 응답이 일치해요.')+'<p>검색 근거 '+(r.hits.some(x=>useful(x,c.q))&&c.rag?'포함':'누락')+'　전달 '+r.ctx.length+'조각 · '+r.ctx.reduce((s,x)=>s+x.str.length,0)+'자</p>'+(logs[1]?'<details open><summary>직전 실험과 비교</summary>'+esc(logs[1])+'</details>':'')+(first?'<b>+100 XP　+40 G　명성 +5</b> ':'')+(win&&n>=0?btn(n===20?'길드로 복귀':'다음 의뢰',n===20?'closePanel()':'start('+(n+1)+')','green'):'')+'</section>'
-remember();home();live();$('out').scrollIntoView({block:'center'})}
+if(n>=0){
+ let trip=recordTrip(n,r,first)
+ remember();home();show('원정 보고 · '+scenes[n][2],tripView(trip))
+}else{remember();home();live();$('out').scrollIntoView({block:'center'})}}
