@@ -16,7 +16,7 @@ guildHUD()
 $('hud').innerHTML='<div class="brand">'+icon(0)+'<div>RAG GUILD<small>모험가 길드</small></div></div><div class="stats"><b>Lv. '+level()+'</b><span>'+icon(5)+' 명성 '+count()*5+'</span><span>'+icon(6)+gold()+' G</span></div>'+'<button aria-label="길드 설정" class="gear" onclick="settings()">⚙</button>'
 let s=scenes[next()]
 $('talk').innerHTML='<strong>길드 안내원 · 리아</strong><div><b>'+(count()===21?'최종 의뢰 완료':'Chapter '+(s[0]===8?'Final':s[0]+1)+'　'+chapters[s[0]])+'</b><p>'+(count()===21?'우리 길드가 대륙 최고로 인정받았어요!':count()?s[3]:'길드장님, 폐업 직전에 첫 손님이 오셨어요!<br>핀의 첫 원정, 이번엔 꼭 성공시켜 봐요.')+'</p></div>'+btn(count()===21?'업적 보기':count()?'다음 의뢰':'의뢰 시작',count()===21?'growth()':'start('+next()+')','gold')
-document.getElementById("special")?.remove();document.getElementById("talk").insertAdjacentHTML('beforebegin','<button id="special" onclick="royal()">'+icon(1)+(state.royal?.won?'왕실 특별 의뢰 · 완료':'왕실 특별 의뢰')+'</button>')
+document.getElementById("quests21")?.remove();document.getElementById("talk").insertAdjacentHTML('beforebegin','<div id="quests21"><button id="spLaunch" onclick="Satchel.open()"><i></i>마법 가방 <small>2.1</small></button><button id="special" onclick="royal()">'+icon(1)+(state.royal?.won?'왕실 특별 의뢰 · 완료':'왕실 특별 의뢰')+'</button></div>')
 $('nav').innerHTML=['의뢰 게시판','길드 시설','자유 실험','학습 도감','길드 업적'].map((v,i)=>btn(icon(i+1)+v,['board()','facilities()','start(-1)','book()','growth()'][i])).join('')
 }
 $('dust').innerHTML=Array.from({length:35},(_,i)=>'<i style="left:'+Math.random()*100+'%;top:'+Math.random()*96+'%;animation-delay:-'+i*.7+'s"></i>').join('')
@@ -26,14 +26,14 @@ $('body').innerHTML=html
 if(!$('panel').open)$('panel').showModal()
 $('body').scrollTop=0}
 function closePanel(){$('panel').close();home()}
-function settings(){show('길드 설정 · Ver 2.0','<h3>브라우저 자동 저장</h3><p>완료한 의뢰, 설정, 최근 실험과 도감은 이 기기에 저장됩니다. 브라우저 데이터를 삭제하면 기록이 사라집니다.</p><p>외부 AI를 호출하지 않습니다. 글자 단위 분할과 코사인 유사도 계산은 실제로 수행하고, 본편은 사전 기반 벡터를, LangChain 공방은 단어 빈도 벡터를 사용합니다. 답변은 규칙 기반입니다.</p>'+btn('진행도 초기화','resetGame()'))}
+function settings(){show('길드 설정 · Ver 2.1','<h3>브라우저 자동 저장</h3><p>완료한 의뢰, 설정, 최근 실험과 도감은 이 기기에 저장됩니다. 브라우저 데이터를 삭제하면 기록이 사라집니다.</p><p>외부 AI를 호출하지 않습니다. 글자 단위 분할과 코사인 유사도 계산은 실제로 수행하고, 본편은 사전 기반 벡터를, LangChain 공방은 단어 빈도 벡터를 사용합니다. 답변은 규칙 기반입니다.</p>'+btn('진행도 초기화','resetGame()'))}
 function resetGame(){if(confirm('모든 의뢰와 학습 기록을 지울까요?')){if(typeof clearLab==="function")clearLab();state=freshState();save();closePanel()}}
 const areas=['나무문 마을','왕립 서고','서리 협곡','은빛 숲','새벽 초원','사냥터','적월 신전','길드 본부','왕도']
-function board(){show('의뢰 게시판 · '+count()+' / 21',btn('LangChain 마법 공방','lcOpen()','green')+btn('왕실 특별 의뢰 · 탐험 통계 챗봇','royal()','green')+chapters.map((t,i)=>'<section><small>'+(i===8?'FINAL':'CHAPTER '+(i+1))+' · '+areas[i]+'</small><h3>'+t+'</h3>'+scenes.map((s,n)=>s[0]!==i?'':n<=count()?btn((state.done.includes(n)?'✓ ':'')+s[2],'start('+n+')',n===count()?'green':''):'<button disabled>잠김 · '+s[2]+'</button>').join('')+'</section>').join(''))}
+function board(){show('의뢰 게시판 · '+count()+' / 21',btn('마법 가방 원정','Satchel.open()','green')+btn('LangChain 마법 공방','lcOpen()','green')+btn('왕실 특별 의뢰 · 탐험 통계 챗봇','royal()','green')+chapters.map((t,i)=>'<section><small>'+(i===8?'FINAL':'CHAPTER '+(i+1))+' · '+areas[i]+'</small><h3>'+t+'</h3>'+scenes.map((s,n)=>s[0]!==i?'':n<=count()?btn((state.done.includes(n)?'✓ ':'')+s[2],'start('+n+')',n===count()?'green':''):'<button disabled>잠김 · '+s[2]+'</button>').join('')+'</section>').join(''))}
 const upgrades=['기록 분할 작업대','의미 지도','지식 보관소'],perks=['분할 크기 상한 160 → 240자','검색 후보 전체의 벡터 성분 공개','이전 실험 기록 2 → 8회 보관']
 function facilities(){show('길드 시설 · '+gold()+' G',btn('접수처 재건','construction()','green')+upgrades.map((t,i)=>'<section><h3>'+icon(i+2)+t+'</h3>'+perks[i]+'<p>'+(count()<i+2?'의뢰 '+(i+2)+'개 완료 시 개방':state.up.includes(i)?'강화 완료':gold()<60?'60 G 필요':btn('60 G 강화','upgrade('+i+')'))+'</p></section>').join(''))}
 function upgrade(i){if(state.up.includes(i)||gold()<60||count()<i+2)return;state.up.push(i);save();home();facilities()}
-function growth(){show('길드 업적','<section><h3>'+ranks[rankAt(count())]+'등급 · '+halls[hallLevel()][0]+'</h3>동료 '+crew.filter((_,i)=>unlocked(i)).length+' / 7명　편지 '+crew.filter((_,i)=>bondList(i).length>=3).length+' / 7통　원정 '+(state.tripCount||0)+'회</section><section><h3>'+((state.chainDone||[]).length===4?'🏆':'◇')+' 체인 수리공 · LangChain</h3>수리 '+(state.chainDone||[]).length+' / 4건 '+btn('공방 열기','lcOpen()')+'</section>'+(state.royal?.won?'<section>🏆 왕실 통계관 · 특별 의뢰 완료</section>':'')+'<section><h3>Lv. '+level()+'　명성 '+count()*5+'　'+gold()+' G</h3>누적 경험치 '+count()*100+' XP <progress max="2100" value="'+count()*100+'"></progress></section>'+[1,5,8,15,21].map((n,i)=>'<section><h3>'+(count()>=n?'🏆 ':'◇ ')+['첫 번째 구원','서고지기','현명한 안내원','길드 감사관','대륙 최고의 모험가 길드'][i]+'</h3>의뢰 '+Math.min(n,count())+' / '+n+'개 완료</section>').join(''))}
+function growth(){show('길드 업적','<section><h3>마법 가방 · '+Object.keys(state.satchel?.best||{}).length+' / 3</h3>금빛 인장 '+Object.values(state.satchel?.best||{}).filter(x=>x===2).length+' / 3 '+btn('마법 가방 원정','Satchel.open()')+'</section><section><h3>'+ranks[rankAt(count())]+'등급 · '+halls[hallLevel()][0]+'</h3>동료 '+crew.filter((_,i)=>unlocked(i)).length+' / 7명　편지 '+crew.filter((_,i)=>bondList(i).length>=3).length+' / 7통　원정 '+(state.tripCount||0)+'회</section><section><h3>'+((state.chainDone||[]).length===4?'🏆':'◇')+' 체인 수리공 · LangChain</h3>수리 '+(state.chainDone||[]).length+' / 4건 '+btn('공방 열기','lcOpen()')+'</section>'+(state.royal?.won?'<section>🏆 왕실 통계관 · 특별 의뢰 완료</section>':'')+'<section><h3>Lv. '+level()+'　명성 '+count()*5+'　'+gold()+' G</h3>누적 경험치 '+count()*100+' XP <progress max="2100" value="'+count()*100+'"></progress></section>'+[1,5,8,15,21].map((n,i)=>'<section><h3>'+(count()>=n?'🏆 ':'◇ ')+['첫 번째 구원','서고지기','현명한 안내원','길드 감사관','대륙 최고의 모험가 길드'][i]+'</h3>의뢰 '+Math.min(n,count())+' / '+n+'개 완료</section>').join(''))}
 home()
 const terms=[
 ['LLM','길드 안내원','다음 토큰을 예측하며 문장을 만드는 언어 모델','답변 생성','유창해도 사실과 다를 수 있어요','검색 자료로 상담 답변 작성'],
@@ -61,7 +61,7 @@ const terms=[
 ['RAG Evaluation','의뢰 검증','검색 결과와 최종 답변의 품질을 나누어 측정하는 일','평가','정답만 보면 검색 실패를 놓쳐요','기대 근거 포함 여부와 답변 정확도 비교'],
 ['Debugging','오류 추적','단계별 입출력을 조사해 문제 원인을 좁히는 일','시스템 개선','여러 값을 동시에 바꾸면 원인을 알기 어려워요','같은 질문으로 Top-K만 바꿔 재실험']]
 const boundaries=[3,6,9,12,14,17,22,24,24]
-function book(){show('학습 도감 · '+state.seen.length+' / '+terms.length,btn('LangChain 마법 공방','lcOpen()','green')+terms.map(([t,g,d,r,w,e],i)=>state.seen.includes(i)?'<details><summary>'+g+' · '+t+'</summary><p>'+d+'</p><b>역할</b>　'+r+'<p><b>주의</b>　'+w+'</p><b>실무</b>　'+e+'</details>':'<section>미발견 · Chapter '+(boundaries.findIndex(v=>v>i)+1)+'</section>').join(''))}
+function book(){show('학습 도감 · '+state.seen.length+' / '+terms.length,btn('마법 가방 도감 · '+(state.satchel?.seen?.length||0)+' / 7','Satchel.gloss()')+btn('LangChain 마법 공방','lcOpen()','green')+terms.map(([t,g,d,r,w,e],i)=>state.seen.includes(i)?'<details><summary>'+g+' · '+t+'</summary><p>'+d+'</p><b>역할</b>　'+r+'<p><b>주의</b>　'+w+'</p><b>실무</b>　'+e+'</details>':'<section>미발견 · Chapter '+(boundaries.findIndex(v=>v>i)+1)+'</section>').join(''))}
 function current(){return stage<0?9:scenes[stage][0]}
 function start(n,q=0,reset=false){
 stage=n;c=(!reset&&state.last===n&&state.work)?structuredClone(state.work):initial(n,q)
@@ -107,6 +107,7 @@ ${group(6,'안내원 지시 · Prompt','<textarea aria-label="생성 프롬프�
 <details><summary>이번 의뢰의 기술 용어</summary>${terms.slice(ch>0&&ch<9?boundaries[ch-1]:0,boundaries[ch]||24).map(([t,g,d,r,w])=>'<p><b>'+g+' · '+t+'</b><br>'+d+'. '+w+'</p>').join('')}</details>
 </div><div><div id="hits"></div><div id="history"></div></div></div>
 <div id="out"></div>
+${[1,2,3,5,6,9].includes(ch)?'<details><summary>연계 실습 · 마법 가방 원정</summary>고문서부터 가방까지 직접 만들어 보세요. 본편 설정은 따로 저장돼요.'+btn('원정 열기','Satchel.open()','green')+'</details>':''}
 <div class="actions">${btn('다시 설정','start(stage,c.q,true)')}${s?btn('힌트','hint()'):''}${btn(s?'원정 출발':'실험 실행','submitRun()','green')}</div>
 <small>교육용 모의 실험 · 실제 문자 분할과 코사인 계산을 사용합니다. 의미 벡터는 사전 기반이며 안내원은 규칙으로 답합니다.</small>`)
 live()}
