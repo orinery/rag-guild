@@ -1,4 +1,5 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAG GUILD : 모험가 길드</title><link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="guild.css"><link rel="stylesheet" href="satchel.css"><div id="hall"><div id="backdrop"></div><div id="guildTools"></div><header id="hud"></header><div id="dust"></div><footer><div id="talk"></div><nav id="nav"></nav></footer></div>
-<dialog id="panel"><div id="bar"></div><main id="body"></main></dialog>
-<script src="engine.js"></script><script src="guild.js"></script><script src="game.js?v=2.1"></script><script src="special.js"></script><script src="files.js"></script><script src="chain.js"></script><script src="satchel.js"></script></html>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RAG GUILD : 모험가 길드</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guild.css"><link rel="stylesheet" href="satchel.css"><link rel="stylesheet" href="touch.css">
+<div id="hall"><div id="pocketHud"></div><button id="viewScene" aria-label="배경 감상" aria-pressed="false" onclick="toggleScene()"></button><div id="pocketFoot"></div><div id="backdrop"></div><div id="guildTools"></div><header id="hud"></header><div id="dust"></div><footer><div id="talk"></div><nav id="nav"></nav></footer></div>
+<dialog id="panel" aria-labelledby="panelTitle" onclick="if(event.target===this && this.querySelector('.pSheet'))closePanel()"><div id="bar"></div><main id="body"></main></dialog>
+<script src="engine.js"></script><script src="guild.js"></script><script src="game.js?v=2.1.1"></script><script src="special.js"></script><script src="files.js"></script><script src="chain.js"></script><script src="satchel.js"></script></html>

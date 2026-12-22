@@ -11,8 +11,56 @@ function icon(i){return '<svg aria-hidden="true" viewBox="0 0 11 11" shape-rende
 let key='ragGuild3',freshState=()=>({done:[],up:[],seen:[],logs:{},last:0}),state=JSON.parse(localStorage.getItem(key)||'null')||freshState(),save=()=>localStorage.setItem(key,JSON.stringify(state)),stage,c,draft,prev,result
 const count=()=>state.done.length,gold=()=>100+count()*40-state.up.length*60-hallCost(),level=()=>1+Math.floor(count()/3),next=()=>Math.min(count(),scenes.length-1)
 const btn=(t,fn,cl='')=>'<button class="'+cl+'" onclick="'+fn+'">'+t+'</button>'
+// Mobile and short landscape screens share the same save and actions as desktop.
+const pocketIcons={
+ eye:'<path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/>',
+ menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',
+ bag:'<path d="M3 10V7h2V5h4V2h6v3h4v2h2v12h-2v2H5v-2H3Z" fill="#b66532"/><path d="M4 7v5l8 2 8-2V7Z" fill="#f4b849"/><path d="M9 13l3-4 3 4-3 4Z" fill="#6ff5cb" stroke="#135f49"/>',
+ swords:'<path d="M3 3l4 1 12 13-2 2L4 7ZM14 20l6-6m-2 4 3 3M21 3l-4 1L5 17l2 2L20 7ZM10 20l-6-6m2 4-3 3"/>',
+ gear:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'
+}
+function pocketIcon(name){
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pocketIcons[name]+'</svg>'
+}
+function mobileLobby(){
+ const i=next(),done=count()===21,[ch,,title]=scenes[i]
+ const lines=[
+  '길드장님, 첫 손님이 왔어요! 핀이 빙굴에 가져갈 장비를 함께 찾아봐요.',
+  '어느 지역이 가장 붐볐을까요? 지워진 표 머리글을 복원해 봐요.',
+  '준비물 목록이 두 동강 났어요. 기록을 어디서 자르면 좋을까요?',
+  '은랑과 은빛 늑대는 같은 야수래요. 의미 지도에서 찾아봐요.',
+  '서가에 약초 수첩이 없어요. 새 기록을 보관소에 등록해 주세요.',
+  '발자국만으로는 늑대를 잡기 어려워요. 약점이 적힌 기록을 찾아봐요.',
+  '입장 조건을 찾았는데도 문이 안 열려요. 제게 내린 지시를 확인해 주세요.',
+  '암호가 기록에 없다면 모험가에게 어떻게 답해야 할까요?',
+  '감사관이 오류를 찾았대요. 원인을 짚어 보고 그 부분만 고쳐 봐요.',
+  '왕실의 최종 심사예요. 근거를 세 조각까지 골라 답해 주세요.'
+ ]
+ const action=done?'growth()':'start('+i+')'
+ const label=done?'업적 보기':count()?'다음 의뢰':'의뢰 시작'
+ const chapter=done?'최종 의뢰 완료':(ch===8?'최종장':(ch+1)+'장')+' · '+title
+ const direct=[[icon(1),'게시판','board()'],[icon(3),'자유 실험','start(-1)'],[pocketIcon('bag'),'마법 가방','Satchel.open()'],[icon(4),'도감','book()'],[pocketIcon('menu'),'메뉴','pocketMenu()']]
+ $('pocketHud').innerHTML='<button class="pGuild" onclick="pocketMenu()" aria-label="길드 현황과 메뉴">'+icon(0)+'<span>RAG GUILD<small>Lv. '+level()+'　'+halls[hallLevel()][0]+'</small></span></button><span class="pMoney">'+icon(6)+gold()+' G</span>'
+ $('pocketFoot').innerHTML='<div class="pDialog"><div class="pWho"><b>리아</b><span>'+chapter+'</span></div><p>'+(done?'길드장님 덕분에 대륙 최고의 길드가 됐어요! 함께 쌓은 업적을 볼까요?':lines[ch===8?9:Math.min(i,8)])+'</p>'+btn(pocketIcon('swords')+label,action,'pStart')+'</div><nav class="pDock" aria-label="길드 바로가기">'+direct.map(([a,t,f])=>btn(a+'<span>'+t+'</span>',f)).join('')+'</nav>'
+ $('viewScene').innerHTML=pocketIcon('eye')
+}
+function toggleScene(){
+ const quiet=$('hall').classList.toggle('quiet')
+ $('viewScene').setAttribute('aria-pressed',String(quiet))
+ $('viewScene').setAttribute('aria-label',quiet?'게임 화면으로 돌아가기':'배경 감상')
+}
+function pocketMenu(){
+ const p=guide(next()),h=hallLevel(),rank=ranks[rankAt(count())]
+ const actions=[
+  [icon(0),'길드 재건','construction()'],[face(p),'동료','roster()'],[icon(1),'원정 일지','journal()'],
+  [icon(2),'길드 시설','facilities()'],[icon(5),'길드 업적','growth()'],[pocketIcon('gear'),'설정','settings()']
+ ]
+ show('길드 메뉴','<div class="pSheet"><div class="pSummary"><b>'+rank+'</b><div><strong>'+halls[h][0]+' · Lv. '+level()+'</strong><small>명성 '+count()*5+'　·　'+gold()+' G　·　본편 '+count()+' / 21</small></div></div><div class="pLinks">'+actions.map(([image,text,fn])=>btn(image+text,fn)).join('')+'</div><h3>특별 의뢰와 실습</h3><div class="pExtra">'+btn(icon(1)+'왕실 특별 의뢰'+(state.royal?.won?' · 완료':''),'royal()')+btn(icon(4)+'LangChain 마법 공방','lcOpen()')+btn(pocketIcon('bag')+'마법 가방 원정','Satchel.open()')+btn(icon(3)+'PDF · CSV 실습','fileLab()')+'</div></div>')
+}
+
 function home(){
 guildHUD()
+mobileLobby()
 $('hud').innerHTML='<div class="brand">'+icon(0)+'<div>RAG GUILD<small>모험가 길드</small></div></div><div class="stats"><b>Lv. '+level()+'</b><span>'+icon(5)+' 명성 '+count()*5+'</span><span>'+icon(6)+gold()+' G</span></div>'+'<button aria-label="길드 설정" class="gear" onclick="settings()">⚙</button>'
 let s=scenes[next()]
 $('talk').innerHTML='<strong>길드 안내원 · 리아</strong><div><b>'+(count()===21?'최종 의뢰 완료':'Chapter '+(s[0]===8?'Final':s[0]+1)+'　'+chapters[s[0]])+'</b><p>'+(count()===21?'우리 길드가 대륙 최고로 인정받았어요!':count()?s[3]:'길드장님, 폐업 직전에 첫 손님이 오셨어요!<br>핀의 첫 원정, 이번엔 꼭 성공시켜 봐요.')+'</p></div>'+btn(count()===21?'업적 보기':count()?'다음 의뢰':'의뢰 시작',count()===21?'growth()':'start('+next()+')','gold')
@@ -21,12 +69,12 @@ $('nav').innerHTML=['의뢰 게시판','길드 시설','자유 실험','학습 �
 }
 $('dust').innerHTML=Array.from({length:35},(_,i)=>'<i style="left:'+Math.random()*100+'%;top:'+Math.random()*96+'%;animation-delay:-'+i*.7+'s"></i>').join('')
 function show(title,html){
-$('bar').innerHTML='<h2>'+title+'</h2>'+btn('×','closePanel()')
+$('bar').innerHTML='<h2 id="panelTitle">'+title+'</h2><button type="button" aria-label="닫기" onclick="closePanel()">×</button>'
 $('body').innerHTML=html
 if(!$('panel').open)$('panel').showModal()
 $('body').scrollTop=0}
 function closePanel(){$('panel').close();home()}
-function settings(){show('길드 설정 · Ver 2.1','<h3>브라우저 자동 저장</h3><p>완료한 의뢰, 설정, 최근 실험과 도감은 이 기기에 저장됩니다. 브라우저 데이터를 삭제하면 기록이 사라집니다.</p><p>외부 AI를 호출하지 않습니다. 글자 단위 분할과 코사인 유사도 계산은 실제로 수행하고, 본편은 사전 기반 벡터를, LangChain 공방은 단어 빈도 벡터를 사용합니다. 답변은 규칙 기반입니다.</p>'+btn('진행도 초기화','resetGame()'))}
+function settings(){show('길드 설정 · Ver 2.1.1','<h3>브라우저 자동 저장</h3><p>완료한 의뢰, 설정, 최근 실험과 도감은 이 기기에 저장됩니다. 브라우저 데이터를 삭제하면 기록이 사라집니다.</p><p>외부 AI를 호출하지 않습니다. 글자 단위 분할과 코사인 유사도 계산은 실제로 수행하고, 본편은 사전 기반 벡터를, LangChain 공방은 단어 빈도 벡터를 사용합니다. 답변은 규칙 기반입니다.</p>'+btn('진행도 초기화','resetGame()'))}
 function resetGame(){if(confirm('모든 의뢰와 학습 기록을 지울까요?')){if(typeof clearLab==="function")clearLab();state=freshState();save();closePanel()}}
 const areas=['나무문 마을','왕립 서고','서리 협곡','은빛 숲','새벽 초원','사냥터','적월 신전','길드 본부','왕도']
 function board(){show('의뢰 게시판 · '+count()+' / 21',btn('마법 가방 원정','Satchel.open()','green')+btn('LangChain 마법 공방','lcOpen()','green')+btn('왕실 특별 의뢰 · 탐험 통계 챗봇','royal()','green')+chapters.map((t,i)=>'<section><small>'+(i===8?'FINAL':'CHAPTER '+(i+1))+' · '+areas[i]+'</small><h3>'+t+'</h3>'+scenes.map((s,n)=>s[0]!==i?'':n<=count()?btn((state.done.includes(n)?'✓ ':'')+s[2],'start('+n+')',n===count()?'green':''):'<button disabled>잠김 · '+s[2]+'</button>').join('')+'</section>').join(''))}
@@ -87,12 +135,20 @@ function pick(i,on){draft=on?[...draft,i]:draft.filter(x=>x!==i);$('registered')
 function revise(){draft=[...new Set(draft.map(i=>i===6?0:i===11?1:i))];register();draw();$('registered').innerText='구판 교체 완료 · 등록 '+draft.length+'건'}
 function register(){change('ids',[...draft]);$('registered').innerText='색인 갱신 완료 · '+draft.length+'건'}
 function context(id,on){c.skip=on?c.skip.filter(x=>x!==id):[...c.skip,id];result=null;remember();live()}
+function fieldGuide(ch){
+ const step=['감정 Parsing','분할 Chunking','지도 Embedding','보관 Vector DB','검색 Retriever','생성 LLM','검증 Evaluation']
+ const active=ch===0?5:ch-1
+ const name=stage<0?'자유 실험':crew[guide(stage)][0]
+ const label=step[active]||'RAG 전체 과정'
+ return '<button type="button" class="pGuide" aria-expanded="false" aria-controls="fieldInfo" onclick="this.setAttribute(\'aria-expanded\',String(this.getAttribute(\'aria-expanded\')!==\'true\'))">'+
+ (stage<0?icon(3):face(guide(stage)))+'<span>'+name+' · '+label+'</span><small>'+(stage<0?'단계':'동료와 단계')+'</small></button>'+
+ '<div id="fieldInfo">'+(stage<0?'':guideCard())+'<div class="pipeline">'+step.map((t,i)=>'<span class="'+(i===active?'focus':'')+'">'+t+'</span>').join('')+'</div></div>'
+}
 function draw(){
 let s=scenes[stage],ch=current(),full=ch>=7,a=ask[c.q]
 let group=(n,t,html)=>full||ch===n?'<details '+(ch===n||ch===8&&n===4||ch===9&&n===2?'open':'')+'><summary>'+t+'</summary>'+html+'</details>':''
 show(s?'CH. '+(ch===8?'Final':ch+1)+' · '+s[2]:'자유 실험',`
-${s?guideCard():''}
-<div class="pipeline">${['감정 Parsing','분할 Chunking','지도 Embedding','보관 Vector DB','검색 Retriever','생성 LLM','검증 Evaluation'].map((t,i)=>'<span class="'+(ch===i+1||ch===0&&i===5?'focus':'')+'">'+t+'</span>').join('')}</div>
+${fieldGuide(ch)}
 ${s?'<p class="story"><b>리아</b>　'+s[3]+'</p>':'<select aria-label="실험 의뢰" onchange="start(-1,+this.value,true)">'+ask.map((v,i)=>'<option value="'+i+'" '+(i===c.q?'selected':'')+'>'+v[1]+'</option>').join('')+'</select>'}
 <h3>${a[0]}　“${a[1]}”</h3>
 <div class="cols"><div>
