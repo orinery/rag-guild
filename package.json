@@ -1,1 +1,0 @@
-{"name":"rag-guild","private":true,"type":"module","packageManager":"npm@11.6.2","scripts":{"bundle":"esbuild chain-entry.js --bundle --format=esm --minify --legal-comments=linked --outfile=dist/chain-lib.js"},"dependencies":{"@langchain/core":"1.5.6","@langchain/classic":"^1.0.0","@langchain/textsplitters":"1.0.2"},"devDependencies":{"esbuild":"^0.27.0"}}
