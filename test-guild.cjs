@@ -19,7 +19,16 @@ function checks(){
  assert.equal(state.royal.won,true)
  assert.deepEqual(state.chainDone,legacy.chainDone)
  resetGame()
+ // The mobile lobby is rendered from the same save as desktop.
+ assert.match($('pocketFoot').innerHTML,/의뢰 시작/)
+ assert.match($('pocketFoot').innerHTML,/Satchel.open/)
+ pocketMenu()
+ for(const target of ['construction','roster','journal','facilities','growth','settings','royal','lcOpen','fileLab'])
+  assert($('body').innerHTML.includes(target+'()'))
+ closePanel()
  for(let n=0;n<21;n++){
+  assert($('pocketFoot').innerHTML.includes('start('+n+')'))
+  assert($('pocketFoot').innerHTML.includes(scenes[n][2]))
   start(n,0,true)
   const balance=gold()
   submitRun()
@@ -40,6 +49,8 @@ function checks(){
   if(n===1)rebuild(1)
   if(n===11)rebuild(2)
  }
+ assert.match($('pocketFoot').innerHTML,/업적 보기/)
+ assert.match($('pocketHud').innerHTML,/왕립 대전당/)
  assert.equal(state.trips.length,40)
  assert.equal(state.tripCount,63)
  assert.equal(hallLevel(),2)
