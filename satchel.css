@@ -1,0 +1,53 @@
+#quests21{position:absolute;right:0;bottom:calc(100% + 12px);display:flex;gap:6px}
+#quests21 #special{position:static}
+#spLaunch{display:flex;align-items:center;gap:8px;background:linear-gradient(#40447b,#222246);border:2px solid #ffd27f;color:#fff2bf;box-shadow:0 0 0 3px #401c12,0 5px 0 #24130c;padding:4px 13px}
+#spLaunch i{width:32px;height:32px;background:url(satchel.webp) 88% 63%/317% auto;border-radius:5px}
+#spLaunch small{color:#92ffed}
+.sat{--jade:#155341;--ink:#34211b;color:var(--ink)}
+.sat button{margin:2px;padding:8px 12px}
+.sat button:focus-visible{outline:3px solid #228ebb;outline-offset:2px}
+.spHero{background:linear-gradient(90deg,#061819bb,transparent 67%),url(satchel.webp) center 58%/cover;color:#fff4cd;min-height:clamp(190px,30vh,322px);display:flex;align-items:center;border-radius:9px;border:3px solid #694022;box-shadow:inset 0 0 0 2px #d9a965;padding:23px 5%;text-shadow:0 2px 3px #110b09}
+.spHero>div{width:59%}.spHero small{color:#94f9dc;font-weight:bold}.spHero h2{font-size:clamp(25px,3vw,40px);color:#ffda82;margin:6px 0 10px;line-height:1.2}
+.spCases,.spCols,.spSteps{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.sat .spCase{background:#fff1cd;text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.spPic{background:url(scenery.webp) var(--sx) var(--sy)/200% 300%;width:100%;height:106px;border-bottom:2px solid #82542f}
+.spCase>span+span{padding:14px 16px;font-weight:400}.spCase small{color:#8b4815;font-weight:bold}.spCase b{display:block;color:var(--jade);font-size:20px;margin-bottom:5px}
+.spFoot,.spQuest,.spChoices,.spSearch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.spFoot,.spQuest{justify-content:space-between}.spFoot{padding:8px 0}.spQuest{flex-wrap:nowrap;gap:15px;padding:4px}
+.spQuest div{flex:1}.spQuest b,.spSteps small,.spResult small{display:block}.spQuest b{font-size:18px}.spQuest .face{height:52px;width:52px}.spQuest small{color:#71411f}
+.spSticky{position:sticky;bottom:-20px;background:#f6e5bd;border-top:1px solid #b58c57;z-index:1}
+.spSteps{grid-template-columns:repeat(5,1fr);gap:3px}
+.sat .spSteps button{color:#633c1d;padding:6px 1px;background:#edd5a1;box-shadow:none;border:1px solid #ad8052}
+.spSteps small{font-weight:normal}.sat .spSteps button[aria-current]{color:#ffdf86;background:var(--jade);border-color:#103925;box-shadow:0 3px #ce8b37}
+.spCols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.spPaper{padding:16px;border-radius:8px;background:#fff1d0;border:1px solid #bc9156}
+.spPaper h3{color:var(--jade);font-size:18px}.spRow,.spSlip{border-top:1px dashed #b68c5e;padding:9px 0;margin:0}
+.spRaw,.spText{background:linear-gradient(100deg,#ebca85,#f6dda3 35%,#f8e7b8 90%,#edce8d);padding:16px;line-height:1.8;border:1px solid #c79952;box-shadow:inset 0 0 12px #b4833a55;margin:12px 0}
+.spText{white-space:pre-line}.spSlip div,.spResult div{white-space:pre-line;font-weight:400}.spSlip small{color:#7d441c}
+.spNote{font-size:15px;padding:10px 12px;border-left:4px solid #20725b;background:#e5e9c3;color:#193e31}
+.spChoices button{font-size:15px;flex:auto;padding:7px}.sat .spCut{padding:0 4px;background:#fff5cf;border:1px dashed #935932;box-shadow:none;min-width:25px;min-height:33px}
+.sat .spCut[aria-pressed=true]{color:#fff;background:#a74227}
+.spScroll{max-height:clamp(240px,40vh,470px);overflow:auto;padding:4px}
+.spSearch{flex-wrap:nowrap}.spSearch input{min-width:0}.spSearch button{flex:none}
+.spSky{background:radial-gradient(#fff8b977 1px,transparent 1px) 0 0/37px 43px,radial-gradient(#a5d6ff88 1px,transparent 1px) 15px 13px/81px 57px,linear-gradient(135deg,#13294c,#413363 60%,#142842);border:3px solid #936335;border-radius:8px;position:relative;height:260px;color:#ffeba9;margin:8px 0}
+.spSky small{position:absolute;top:4px;left:8px}.spSky small:last-child{inset:auto 8px 3px auto}
+.sat .spStar{position:absolute;background:#1e4857;border:1px solid #8edcce;box-shadow:0 0 9px #4ccbbdaa;color:#b4fff0;width:29px;height:29px;margin:0;border-radius:100%;transform:translate(-50%,50%);padding:0;font-size:14px}
+.sat .spStar.lit{background:#ffd473;color:#582614;box-shadow:0 0 18px gold;border-color:#ffedab;z-index:1}
+.spResult{width:calc(100% - 5px);text-align:left;background:#fff9df;font-size:15px;line-height:1.55}
+.spResult small{font-weight:normal}.spResult[aria-pressed=true],.spResult.picked{background:#d8ebcf;border-color:#216248;color:#164434}
+.spPrice{float:right;background:#3d3466;color:#fff2be;padding:1px 7px;border-radius:5px}
+.spGauge{min-height:180px;padding:16px;margin-bottom:12px}.spGauge h2{font-size:26px}.spTrack{height:16px;display:flex;border:1px solid #fbe9ab;background:#150f0c;border-radius:4px;overflow:hidden;margin:9px 0}.spTrack>*{flex:none}.spTrack i{background:#ffc760}.spTrack b{transition:width .25s}
+.spReport{min-height:175px;position:relative;overflow:hidden;isolation:isolate;background:#16372d}
+.spReport:before{content:'';position:absolute;inset:50% 0 auto;transform:translateY(-50%);aspect-ratio:1;background:linear-gradient(90deg,#041918ee,transparent),url(scenery.webp) var(--sx) var(--sy)/200% 300%;z-index:-1}
+@media(max-width:760px){
+ #quests21{bottom:calc(100% + 30px);gap:2px}#spLaunch,#quests21 #special{font-size:14px;padding:5px 9px;gap:4px}#spLaunch i{width:23px;height:23px}
+ .spCases,.spCols{grid-template-columns:1fr;gap:10px}.sat .spCase{flex-direction:row;align-items:stretch}.spPic{height:auto;width:28%;flex:none;border:0;border-right:2px solid #81522f}
+ .spCase>span+span{padding:9px 12px}.spCase b{font-size:18px}.spHero{min-height:174px;padding:14px;font-size:14px}.spHero h2{font-size:22px}.spHero>div{width:62%}
+ .spQuest{gap:8px}.spQuest b{font-size:16px}.spQuest .face{height:38px;width:38px}.spQuest button{font-size:14px;padding:6px}
+ .spSteps{gap:2px;grid-template-columns:repeat(5,minmax(0,1fr))}.sat .spSteps button{font-size:14px;margin:0;word-break:normal;line-height:1.35}.spSteps small{display:none}
+ .spPaper{padding:12px}.spFoot{gap:3px}.spFoot button{font-size:14px;padding:7px 8px}.spSticky{bottom:-10px}.spChoices{gap:3px}.spChoices button{font-size:14px}.spScroll{max-height:355px}
+}
+@media(max-width:400px){#spLaunch small,#special svg{display:none}.spQuest .face{display:none}}
+@media(max-height:655px) and (min-width:761px){#quests21{bottom:calc(100% + 3px)}}
+.spMobile{display:none}
+@media(max-width:760px){.spMobile{display:block;background:#164739;color:#fff1b1;padding:6px 12px;border-radius:5px}}
