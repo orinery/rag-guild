@@ -70,6 +70,9 @@ function compute(s){
  const all=pages.flatMap(([page,year,title],i)=>split(s,i).map((text,n)=>({
   i,id:i+'-'+n,title,text,page:s.meta?page:null,year:s.meta?year:null,tokens:words(text)
  })))
+ return rankRows(all,s)
+}
+function rankRows(all,s){
  const query=[...new Set(words(s.query))],v=semantic(s.query)
  const avg=all.reduce((sum,r)=>sum+r.tokens.length,0)/all.length||1
  const idf=query.map(w=>{
@@ -81,7 +84,7 @@ function compute(s){
    const tf=r.tokens.filter(x=>x===w).length
    return sum+idf[k]*2.2*tf/(tf+1.2*(.25+.75*r.tokens.length/avg))
   },0)
-  r.sim=cos(v,semantic(r.text))
+  r.sim=cos(v,Array.isArray(r.vector)?r.vector:semantic(r.text))
  }
  const max=Math.max(...all.map(r=>r.bm))||1
  for(const r of all){
@@ -313,9 +316,21 @@ function deliver(){
   const r=compute(s);
   return {ranked:r.ranked.length,hits:r.hits.map(x=>({
    id:x.id,title:x.title,text:x.text,page:x.page,year:x.year,
-   score:x.score,rank:x.rank,relevance:x.relevance,bm:x.bm,sim:x.sim,weight:weight(x)
+   score:x.score,rank:x.rank,relevance:x.relevance,bm:x.bm,lex:x.lex,sim:x.sim,weight:weight(x)
   }))};
  }
+ // 3.1 archive adapter: accept immutable chunk snapshots prepared by players.
+ const prototypePages=()=>pages.map(([page,year,title,body,table],i)=>({i,page,year,title,body:[...body],table:!!table}));
+ const publicRow=x=>({i:x.i,id:x.id,title:x.title,text:x.text,page:x.page,year:x.year,
+   score:x.score,rank:x.rank,relevance:x.relevance,bm:x.bm,lex:x.lex,sim:x.sim,weight:weight(x)});
+ const prototypeArchiveIndex=rows=>rows.map(r=>({...r,tokens:words(r.text),vector:semantic(r.text)}));
+ function prototypeArchiveSearch(rows,config){
+  const s={...defaults(0),...config,packed:[]};
+  const all=rows.map(r=>({...r,tokens:Array.isArray(r.tokens)?r.tokens:words(r.text)}));
+  const result=rankRows(all,s);
+  return {ranked:result.ranked.length,hits:result.hits.map(publicRow),points:result.all.map(publicRow)};
+ }
+ const prototypeWeight=row=>weight(row);
  const prototypeBudget=question=>({capacity,fixed:cost(prompt+question)+output,output,prompt});
- return {open,gloss,start,go,reset,set,slide,cut,pack,deliver,hint,prototypeSearch,prototypeBudget}
+ return {open,gloss,start,go,reset,set,slide,cut,pack,deliver,hint,prototypeSearch,prototypeBudget,prototypePages,prototypeArchiveSearch,prototypeArchiveIndex,prototypeWeight}
 })()
