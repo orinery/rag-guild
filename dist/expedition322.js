@@ -66,7 +66,15 @@ const Expedition322=(()=>{
   if(carry?.clue){const a=c.targets[0];r.index.push(...Satchel.prototypeArchiveIndex([{i:10,id:'rescue-note',title:'구조대 현장 보고',year:1024,page:61,text:c.id==='audit'?'안개 은랑 관련 왕실 인장 대조표에서 조사 보고서 p.51을 확인할 수 있다.':a.name+' 약점은 '+spellNames[a.weak]+'이다.'}]))}
   return {ok:true};
  }
- function next(s){const r=get(s);if(!r||r.stage!=='report')return {error:'현재 원정을 마무리하세요.'};return choose(s,r.caseId)}
+ // Guided mode is presentation and a sensible starting query; normal rules and rewards still apply.
+ function intro(s){
+  const existing=get(s);if(active(s)){if(existing?.guided){state(s).showBoard=false;s.view='expedition';return {ok:true}}return {error:'진행 중인 원정을 먼저 완료하세요.'};}
+  const v=choose(s,'silver');if(v.ok){const r=get(s);r.guided=true;r.config={query:'은빛 늑대 약점',method:0,k:3,filter:0,min:10,rerank:false};s.guidedJourney=true;s.onboardingDismissed=false;}return v;
+ }
+ function guideOff(s){const r=get(s);if(!r?.guided)return {error:'안내 중인 원정이 없습니다.'};r.guided=false;s.onboardingDismissed=true;s.guidedJourney=false;return {ok:true};}
+ function guideReset(s){const r=get(s);if(!r?.guided||r.stage!=='plan'||r.ap>0)return {error:'행동력을 모두 사용한 입문 조사에서만 재정비할 수 있습니다.'};state(s).run=null;const v=intro(s);if(v.ok)start(s);return v;}
+ function guideQuery(s){const r=get(s);if(!r?.guided||r.stage!=='plan')return {error:'조사 중에만 검색어를 추천할 수 있습니다.'};r.config={...r.config,query:'은빛 늑대 약점',method:0,k:3,filter:0,rerank:false,min:10};return {ok:true};}
+ function next(s){const r=get(s);if(!r||r.stage!=='report')return {error:'현재 원정을 마무리하세요.'};return r.guided&&!r.result?.win?intro(s):choose(s,r.caseId)}
  const price=Old.price,config=Old.config;
  const selected=r=>r.packed.map(id=>r.library.find(x=>x.id===id)).filter(Boolean);
  // Separate budgeting for introductory and multi-evidence contracts.
@@ -223,7 +231,7 @@ const Expedition322=(()=>{
    first=!z.claimed;z.cleared=true;e.completed=(e.completed||0)+1;
    const rating={rank:sc.rank,score:sc.points,stars:sc.stars,turn:r.turn,prepSpent:r.prepSpent,party:r.party,village:r.village,ap:r.ap};
    if(better(rating,z[key])){z[key]=rating;improved=true}
-   if(c.id==='silver'){if(!had)gold=40;s.medals.now=Math.max(s.medals.now||0,sc.rank==='S'?2:1)}
+   if(c.id==='silver'){if(r.guided)s.onboardingCompleted=true;if(!had)gold=40;s.medals.now=Math.max(s.medals.now||0,sc.rank==='S'?2:1)}
    else if(!z.claimed){e.bonusGold+=c.reward;e.bonusRep+=3;gold=c.reward}
    if(info?.rank==='S'&&sc.rank==='S')z.dualMastered=true;z.claimed=true;Guild32.addBond(s,0,'now');newSkill=masterBefore<2&&mastered(s)>=2;
   }
@@ -232,5 +240,5 @@ const Expedition322=(()=>{
   const result={mission:'now',caseId:c.id,campaign:true,challengeRank:sc.rank,score:sc.points,stars:sc.stars,goals:sc.goals,previous:prior,best:z[key]?{...z[key]}:null,information:info,previousInfo:priorInfo,bestInfo:z.ragBest?{...z.ragBest}:null,dualMastered:!!z.dualMastered,improved,first,newSkill,outcome,win,grade:win?(sc.rank==='S'?2:1):0,number:s.serial,reason:win?'success':outcome==='unverified'?(info?.reason==='success'?'application':info?.reason||'citation'):r.cause||'전투 실패',answer:r.advice?.text||'근거 부족 · 작전 제안 보류',sources:r.advice?.sources||[],correct:proof,cited:info?info.cited:!!r.advice?.sources.length,retrieved:info?info.found:r.library.length>0,included:info?info.included:r.packed.length>0,spent:MAX-r.ap,prepSpent:r.prepSpent,budget:b,searches:r.searches,selected:r.packed.length,gold,reputation:Guild32.reputation(s)-repBefore,rank:Guild32.rank(s),turn:r.turn,party:r.party,village:r.village};
   r.result=result;r.stage='report';s.history.unshift(result);s.history=s.history.slice(0,30);
  }
- return {MAX,CAP,cases,moves,skills,spellNames,state,get,current,target,legacy,active,board,enter,choose,next,record,mastered,dualMastered,cleared,unlocked,start,price,config,search,toggle,scout,budget,selected,advice,currentOrder,verifiedOrder,validProof,launch,enemyMove,skillCost,canSkill,act,retreat,recover,goals,score,setPrompt,information,compose};
+ return {MAX,CAP,cases,moves,skills,spellNames,state,get,current,target,legacy,active,board,enter,choose,next,record,mastered,dualMastered,cleared,unlocked,start,price,config,search,toggle,scout,budget,selected,advice,currentOrder,verifiedOrder,validProof,launch,enemyMove,skillCost,canSkill,act,retreat,recover,goals,score,setPrompt,information,compose,intro,guideOff,guideReset,guideQuery};
 })();
