@@ -306,5 +306,16 @@ function deliver(){
  list('리아의 답변 · 모의 생성','<b>'+r.answer+'</b><p>출처　'+(r.budget.left>=0&&r.sources.length?r.sources.map(x=>numbered(x)+(x.page?' · p.'+x.page+' ('+x.year+'년)':' · 서지 없음')).join(', '):'없음')+'</p>'+note(win?(r.perfect?'선택한 모든 카드가 답변의 근거예요.':'의뢰 성공! 사용하지 않은 카드를 빼면 금빛 인장을 받아요.'):r.fail[1])+'<small>규칙 기반으로 가방 안의 문구를 읽고 숫자를 계산합니다. 실제 LLM은 호출하지 않아요.</small>')+
  list('이번 시도 · RAG Evaluation',record(log)+(prev?'<details open><summary>직전 시도와 비교</summary>'+record(prev)+prev.answer+'<p>'+prev.reason+'</p></details>':'')+'<details><summary>LangChain으로 옮기면?</summary>복원한 본문은 Document의 page_content에, 연도와 쪽수는 metadata에 담아요. 분할한 문서를 색인하고 retriever.invoke로 후보를 받아요. 그중 선택한 근거와 질문을 프롬프트에 넣는 단계가 마법 가방입니다. 실제 실행은 마법 공방에서 해 볼 수 있어요.</details>')+'</div><div class="spFoot">'+action('원정 목록','open()')+action('가방 다시 열기','go(4)')+(win?(job<2?action('다음 의뢰','start('+(job+1)+')','green'):btn('LangChain 마법 공방','lcOpen()','green')):r.fail[0]===4?action('탐색가 파견','go(3)','green'):action(steps[r.fail[0]]+' 수정','go('+r.fail[0]+')','green'))+'</div></div>')
 }
-return {open,gloss,start,go,reset,set,slide,cut,pack,deliver,hint}
+// Read-only adapter for the 3.0 expedition. Reuses the exact splitting,
+ // BM25, dictionary-vector, cosine and metadata-filter pipeline above.
+ function prototypeSearch(config) {
+  const s={...defaults(0),clean:true,table:true,meta:true,mode:2,...config,packed:[]};
+  const r=compute(s);
+  return {ranked:r.ranked.length,hits:r.hits.map(x=>({
+   id:x.id,title:x.title,text:x.text,page:x.page,year:x.year,
+   score:x.score,rank:x.rank,relevance:x.relevance,bm:x.bm,sim:x.sim,weight:weight(x)
+  }))};
+ }
+ const prototypeBudget=question=>({capacity,fixed:cost(prompt+question)+output,output,prompt});
+ return {open,gloss,start,go,reset,set,slide,cut,pack,deliver,hint,prototypeSearch,prototypeBudget}
 })()
