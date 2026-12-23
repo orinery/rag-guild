@@ -30,8 +30,8 @@ const Guild32=(()=>{
  const done=s=>ids.filter(id=>s.medals[id]>0).length;
  const has=(s,id)=>ensure(s).facilities.includes(id);
  const tools=s=>({split:has(s,'split'),stars:has(s,'stars'),storage:has(s,'storage')});
- const wallet=s=>100+done(s)*40-facilities.filter(f=>has(s,f.id)).reduce((n,f)=>n+f.cost,0);
- const reputation=s=>ids.reduce((a,id)=>a+(s.medals[id]>0?5:0)+(s.medals[id]===2?1:0),0);
+ const wallet=s=>100+done(s)*40+(s.expedition?.bonusGold||0)-facilities.filter(f=>has(s,f.id)).reduce((n,f)=>n+f.cost,0);
+ const reputation=s=>ids.reduce((a,id)=>a+(s.medals[id]>0?5:0)+(s.medals[id]===2?1:0),0)+(s.expedition?.bonusRep||0);
  const rank=s=>{let n=done(s);return n>=9?'SS':n>=8?'S':n>=7?'A':n>=6?'B':n>=4?'C':n>=2?'D':n>=1?'E':'F'};
  const hall=s=>has(s,'hall2')?2:has(s,'hall1')?1:0;
  const hallName=s=>['낡은 길드','숲빛 길드','왕립 대전당'][hall(s)];

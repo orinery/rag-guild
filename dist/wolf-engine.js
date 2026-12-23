@@ -1,4 +1,4 @@
-// RAG GUILD 3.2.1 — deterministic, browser-only expedition rules.
+// RAG GUILD 3.2.2 — deterministic, browser-only expedition rules.
 const Wolf=(()=>{
  'use strict';
  const MAX_AP=5, KEY='ragGuildWolf30', VERSION=1;
@@ -18,7 +18,7 @@ const Wolf=(()=>{
    let x=JSON.parse(raw),valid=['lobby','brief','prep','search','bag','report','history','guild','roster','map','expedition'];
    if(!x||x.version!==VERSION||!valid.includes(x.view)||!x.medals||!Array.isArray(x.history))return fresh();
    if(['history','guild','roster','map'].includes(x.view))x.view='lobby';
-   if(x.view==='expedition'){if(!x.expedition?.run||!['brief','plan','battle','aftermath','report'].includes(x.expedition.run.stage))x.view='lobby';return Guild32.sync(x)}
+   if(x.view==='expedition'){if(x.expedition?.showBoard)return Guild32.sync(x);if(!x.expedition?.run||!['brief','plan','battle','aftermath','report'].includes(x.expedition.run.stage))x.view='lobby';return Guild32.sync(x)}
    if(x.view!=='lobby'&&(!mission(x.mission)||!x.run||!Array.isArray(x.run.hits)||!Array.isArray(x.run.packed)))return {...fresh(),medals:x.medals,history:x.history,guild:x.guild};
    return Guild32.sync(x);
   }catch{return fresh()}
