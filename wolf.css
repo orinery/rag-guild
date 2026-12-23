@@ -401,3 +401,30 @@ input[type=number]{display:block;width:100%;background:#fff9e9;border:1px solid 
 @keyframes medal-appear{from{transform:scale(.65) rotate(-7deg);opacity:.2}to{transform:scale(1) rotate(0);opacity:1}}@keyframes record-appear{from{transform:translateY(5px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(max-width:780px){.challenge-board{margin-top:12px;gap:10px}.challenge-banner{padding:14px;gap:8px}.challenge-banner h1{font-size:1.55rem}.challenge-banner p{font-size:.78rem}.challenge-summary{padding:8px}.challenge-summary b{font-size:.95rem}.challenge-summary span{font-size:.7rem}.challenge-grid{grid-template-columns:1fr;gap:10px}.contract-art{height:105px}.contract-body{padding:12px;gap:6px}.contract-body h2{font-size:1.17rem}.contract-body p{font-size:.83rem}.contract-record{padding:8px}.challenge-goals{padding:8px}.goal-list{gap:4px}.goal-row{padding:6px;gap:4px;flex-direction:column}.goal-row b{font-size:.75rem}.goal-row small{font-size:.68rem}.goal-star{font-size:1rem}.compact-goals .goal-row{padding:5px;gap:1px;flex-direction:row;align-items:start}.compact-goals .goal-row b{font-size:.66rem}.compact-goals .goal-row small{font-size:.61rem}.compact-goals .goal-star{font-size:.77rem}.compact-goals .section-head{margin-bottom:4px}.compact-goals .section-head span{font-size:.68rem}.challenge-result{padding:11px;gap:11px}.challenge-result p{font-size:.8rem}.record-compare{gap:4px}.record-compare>div{padding:6px}.record-compare b{font-size:.84rem}.record-compare small{font-size:.65rem}.mastery-perk{padding:10px}.mastery-perk p{font-size:.75rem}.board-resume{padding:9px}}
 @media(prefers-reduced-motion:reduce){.challenge-board *,.challenge-board *:before,.challenge-result *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}}
+
+/* 3.2.3 — information mastery: compact, responsive, in current scroll flow */
+.intel-board-record{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem .6rem;padding:.55rem .65rem;border:1px solid #9d8b594d;border-radius:7px;background:#83734a12;font-size:.83rem}
+.intel-board-record small{width:100%;color:#977236}
+.intel-prompt{margin:1rem 0;padding:.8rem;border:1px solid #9d8b5966;border-radius:8px}
+.intel-choice{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.intel-policy{font:inherit;text-align:left;cursor:pointer;border:1px solid #90866b99;background:#776f4810;color:inherit;border-radius:7px;padding:.7rem;display:grid;gap:.3rem;min-width:0}
+.intel-policy small{font-size:.78rem;line-height:1.5}
+.intel-policy.selected{border:2px solid #ae8d45;background:#b68a3020}
+.intel-policy:focus-visible{outline:3px solid #bc9a50;outline-offset:2px}
+.intel-report{padding:1rem;margin:1rem 0;border:1px solid #9d8b5966;border-radius:10px;background:#83734a08}
+.intel-heading{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.intel-heading h3,.intel-heading p{margin:.25rem 0}
+.intel-bar{height:8px;overflow:hidden;background:#766b4540;border-radius:8px;margin:.7rem 0}
+.intel-bar i{display:block;height:100%;background:#9b7735;border-radius:8px}
+.intel-compare{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-size:.78rem}
+.intel-compare span{display:grid;gap:.25rem;min-width:0;padding:.5rem;background:#89774c12;border-radius:6px}
+.intel-achievement{color:#94702a;font-weight:bold}
+.intel-diagnostic{padding:.7rem;margin:.8rem 0;border-left:3px solid #b28b49;background:#95733e12}
+.intel-diagnostic p{margin:.3rem 0 0}
+.intel-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.intel-stage{display:flex;gap:.5rem;align-items:flex-start;padding:.55rem;border:1px solid #9d8b5944;border-radius:6px}
+.intel-stage>span{font-weight:bold;color:#537e42}.intel-stage.needs>span{color:#b47434}
+.intel-stage b,.intel-stage small{display:block}.intel-stage small{font-size:.77rem;line-height:1.5;overflow-wrap:anywhere}
+.intel-chain{margin-top:.7rem}.intel-chain dt{font-weight:bold;margin-top:.5rem}.intel-chain dd{margin:.2rem 0 .5rem;overflow-wrap:anywhere}
+.intel-chain-output{white-space:pre-wrap;overflow-wrap:anywhere;padding:.7rem;border:1px solid #9d8b5966;border-radius:6px;margin:.6rem 0}
+@media(max-width:560px){.intel-choice,.intel-stages{grid-template-columns:1fr}.intel-report{padding:.65rem}.intel-compare{gap:.3rem}.intel-compare span{padding:.35rem}.intel-policy{min-height:52px}}
