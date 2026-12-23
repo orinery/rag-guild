@@ -1,0 +1,20 @@
+const fs=require('node:fs');
+const source=['engine','satchel','archive31','guild-growth32','wolf-engine','expedition321'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n');
+new Function('console',source+'\n('+(()=>{
+ const X=Expedition321,ok=(v,m)=>{if(!v)throw Error(m)};
+ const start=()=>{const s=Wolf.fresh();ok(X.enter(s).ok,'enter');ok(X.start(s).ok,'start');return s};
+ const retrieve=(s,method=1,k=3,filter=1024,rerank=false)=>{const r=X.get(s);ok(X.search(s,{query:r.config.query,method,k,filter,rerank}).ok,'retrieve');return r};
+ const choose=(s,word)=>{const r=X.get(s),hit=r.hits.find(v=>v.text.includes(word));ok(hit,'find '+word);ok(X.toggle(s,hit.id).ok,'pack');return hit};
+ const cast=(s,id)=>ok(X.act(s,id).ok,'skill '+id);
+ let s=start(),r=retrieve(s,0,3,0);ok(!r.hits.some(x=>x.text.includes('약점은')),'keyword alias misses evidence');
+ ok(X.scout(s).ok&&r.index.some(x=>x.id==='scout'),'scout inserts actual index row');ok(X.search(s,{query:'은랑 취약',method:0,k:3,filter:1024}).ok,'after scout search');ok(r.hits.some(x=>x.id==='scout'),'scouted note retrieved');
+ s=start();r=retrieve(s);choose(s,'번개 마법이다');ok(X.advice(r).spell==='thunder','generation cites selected source');ok(X.launch(s).ok,'launch');
+ cast(s,'thunder');ok(r.fx.damage===38&&r.fx.weak&&r.fx.focused&&r.mana===4,'correct magic, evidence bonus');cast(s,'guard');ok(r.mana===5&&r.fx.incoming<10,'guard reduces charge and restores mana');cast(s,'thunder');ok(X.skillCost(r,'thunder')===3,'repeat surcharge');cast(s,'thunder');ok(r.stage==='report'&&r.result.win&&r.result.grade===2&&s.medals.now===2&&r.result.gold===40,'victory after varied tactics');
+ ok(Wolf.unlocked(s,'past'),'existing unlock');const saved=Wolf.restore(JSON.stringify(s));ok(saved.view==='expedition'&&saved.medals.now===2&&X.get(saved).result.win,'persisted campaign and medals');
+ X.next(s);r=X.get(s);ok(r.caseId==='frost','new case');X.start(s);retrieve(s,0,3,1024);choose(s,'화염 마법이다');X.launch(s);cast(s,'fire');ok(r.fx.weak&&r.fx.interrupt,'new weakness and charge interrupt');cast(s,'guard');cast(s,'fire');cast(s,'fire');ok(r.result.win&&r.result.gold===0,'application mission and no duplicate gold');
+ s=start();r=retrieve(s,1,3,1023);choose(s,'화염 마법이다');X.launch(s);cast(s,'fire');ok(!r.fx.weak&&r.fx.damage===15,'old source leads to wrong spell');cast(s,'fire');ok(!X.canSkill(r,'fire')&&r.mana===1,'overheat blocks spam');X.retreat(s);ok(r.stage==='aftermath','retreat branches');X.recover(s,'rescue');ok(r.result.outcome==='failed'&&!s.medals.now&&r.after.carry.village===36,'rescue consequence');X.next(s);ok(X.get(s).village===36&&X.get(s).party===64,'consequence applied');
+ s=start();r=retrieve(s,2,5,0,true);ok(r.ap===1,'expensive search consumes shared AP');X.launch(s);cast(s,'aid');ok(r.ap===0&&!X.canSkill(r,'aid'),'reserve spent in combat');X.retreat(s);X.recover(s,'defend');X.next(s);ok(X.get(s).party===50&&X.get(s).village===48,'different branch consequence');
+ s=start();r=X.get(s);X.launch(s);cast(s,'thunder');cast(s,'guard');cast(s,'thunder');cast(s,'thunder');ok(r.stage==='report'&&r.result.outcome==='unverified'&&!s.medals.now,'guess victory does not grant medal');
+ s=start();r=retrieve(s,1,5,0);for(const x of r.hits)X.toggle(s,x.id);ok(X.budget(r).left<0&&!X.launch(s).ok,'context limit blocks launch');
+ console.log('Passed 3.2.1: search, scout, grounded advice, varied magic, MP heat, shared AP, success/withdrawal/recovery, guessed win, save migration, alternate case.');
+}).toString()+')()')(console);
