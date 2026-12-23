@@ -1,4 +1,4 @@
-// Standalone 3.2.2 game UI; all decisions are evaluated by Wolf.
+// Standalone 3.2.3 game UI; all decisions are evaluated by Wolf.
 (()=>{
  'use strict';
  const root=document.getElementById('wolfRoot');
@@ -16,7 +16,7 @@
  const pips=n=>'<span class="pips" aria-label="행동력 '+n+' / '+Wolf.MAX_AP+'">'+Array.from({length:Wolf.MAX_AP},(_,i)=>'<i class="'+(i<n?'charged':'')+'"></i>').join('')+'</span>';
  function top(){
   const inExp=s.view==='expedition',inQuest=['brief','prep','search','bag','report'].includes(s.view),count=Object.keys(s.medals).length;
-  return '<header class="top"><div class="brand"><span class="crest" aria-hidden="true">◆</span><div><b>RAG GUILD</b><small>모험가 길드 · 3.2.2</small></div></div><div class="topright">'+(inExp?'<span class="resource">'+(Expedition322.state(s).showBoard?'도전 게시판':'원정 AP '+(Expedition322.get(s)?.ap??Expedition322.MAX)+'/'+Expedition322.MAX)+'</span>'+btn('길드로','home','ghost'):inQuest?'<span class="resource">탐색력 '+R().ap+'/'+Wolf.MAX_AP+pips(R().ap)+'</span>'+btn('길드로','home','ghost'):'<span class="resource"><span aria-hidden="true">✦</span> 인장 '+count+'/'+Wolf.missions.length+'</span>'+link('기존 길드 2.1','legacy.html'))+'</div></header>'
+  return '<header class="top"><div class="brand"><span class="crest" aria-hidden="true">◆</span><div><b>RAG GUILD</b><small>모험가 길드 · 3.2.3</small></div></div><div class="topright">'+(inExp?'<span class="resource">'+(Expedition322.state(s).showBoard?'도전 게시판':'원정 AP '+(Expedition322.get(s)?.ap??Expedition322.MAX)+'/'+Expedition322.MAX)+'</span>'+btn('길드로','home','ghost'):inQuest?'<span class="resource">탐색력 '+R().ap+'/'+Wolf.MAX_AP+pips(R().ap)+'</span>'+btn('길드로','home','ghost'):'<span class="resource"><span aria-hidden="true">✦</span> 인장 '+count+'/'+Wolf.missions.length+'</span>'+link('기존 길드 2.1','legacy.html'))+'</div></header>'
  }
  function steps(){
   const work=!!M()?.prep;
@@ -129,7 +129,11 @@
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
   const act=t.dataset.act,id=t.dataset.id;notice='';
   if(act==='begin'){if(id==='now')Expedition322.enter(s);else{s.resume=null;Wolf.begin(s,id)}}
-  else if(act.startsWith('exp')){if(s.view!=='expedition')return;const r=Expedition322.get(s);if(act==='expSkill'&&Date.now()<expReady)return;const actions={expStart:()=>Expedition322.start(s),expScout:()=>Expedition322.scout(s),expPack:()=>Expedition322.toggle(s,id),expLaunch:()=>Expedition322.launch(s),expSkill:()=>Expedition322.act(s,id),expRetreat:()=>Expedition322.retreat(s),expRecover:()=>Expedition322.recover(s,id),expNext:()=>Expedition322.next(s),expBoard:()=>Expedition322.board(s),expChoose:()=>Expedition322.choose(s,id),expResume:()=>Expedition322.enter(s)};const result=actions[act]?.();if(!result)return;notice=result.error||'';if(act==='expSkill'&&result.ok)expReady=Date.now()+520;save();render(['expStart','expLaunch','expNext','expRecover','expBoard','expChoose','expResume'].includes(act));return}
+  else if(act.startsWith('exp')){if(s.view!=='expedition')return;const r=Expedition322.get(s);if(act==='expSkill'&&Date.now()<expReady)return;if(act==='expChain'){
+ const out=document.getElementById('intelChainOutput');if(!out||r?.stage!=='report'||!r.masteryVersion)return;
+ out.hidden=false;out.textContent='LangChain 체인 실행 중…';t.disabled=true;
+ import('./mastery-chain323.js?v=3.2.3').then(m=>m.replay(r,Expedition322.selected(r),(rows,policy)=>Expedition322.compose(r,rows,policy))).then(v=>{out.textContent='Document '+v.count+'개 → ChatPromptTemplate → RunnableLambda → StringOutputParser\n'+v.answer+'\n'+(v.answer===r.advice?.text?'원정 작전과 동일한 결과입니다.':'원정 작전과 결과가 다릅니다.');}).catch(err=>{out.textContent='체인을 실행하지 못했습니다. 이 게임의 기존 결과에는 영향이 없습니다.';}).finally(()=>{t.disabled=false});return;
+ }const actions={expPrompt:()=>Expedition322.setPrompt(s,id),expStart:()=>Expedition322.start(s),expScout:()=>Expedition322.scout(s),expPack:()=>Expedition322.toggle(s,id),expLaunch:()=>Expedition322.launch(s),expSkill:()=>Expedition322.act(s,id),expRetreat:()=>Expedition322.retreat(s),expRecover:()=>Expedition322.recover(s,id),expNext:()=>Expedition322.next(s),expBoard:()=>Expedition322.board(s),expChoose:()=>Expedition322.choose(s,id),expResume:()=>Expedition322.enter(s)};const result=actions[act]?.();if(!result)return;notice=result.error||'';if(act==='expSkill'&&result.ok)expReady=Date.now()+520;save();render(['expStart','expLaunch','expNext','expRecover','expBoard','expChoose','expResume'].includes(act));return}
   else if(act==='resume'){s.view=s.resume;s.resume=null;Guild32.sync(s)}
   else if(['guild','roster','map'].includes(act)){s.view=act}
   else if(act==='buy'){notice=Guild32.buy(s,id)?'시설 건설 완료!':'건설 조건 또는 골드를 확인하세요.';save();render(false);return}
