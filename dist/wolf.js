@@ -1,0 +1,142 @@
+// Standalone 3.0 game UI; all decisions are evaluated by Wolf.
+(()=>{
+ 'use strict';
+ const root=document.getElementById('wolfRoot');
+ const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const E=escapeText, btn=(t,act,cls='',extra='')=>'<button type="button" class="btn '+cls+'" data-act="'+act+'" '+extra+'>'+t+'</button>';
+ const link=(text,href)=>'<a class="quiet-link" href="'+href+'">'+text+'</a>';
+ const med=s=>s===2?'금빛':s===1?'은빛':'미획득';
+ let raw;try{raw=localStorage.getItem(Wolf.KEY)}catch{}
+ let s=Wolf.restore(raw),notice='';
+ const save=()=>{try{localStorage.setItem(Wolf.KEY,JSON.stringify(s))}catch{}};
+ const M=()=>Wolf.mission(s.mission),R=()=>s.run;
+ const title=(small,big)=>'<div class="heading"><p>'+small+'</p><h1>'+big+'</h1></div>';
+ const portrait=(i)=>face(i);
+ const npc=(i,name,line)=>'<div class="npc">'+portrait(i)+'<div><strong>'+name+'</strong><p>'+line+'</p></div></div>';
+ const pips=n=>'<span class="pips" aria-label="행동력 '+n+' / '+Wolf.MAX_AP+'">'+Array.from({length:Wolf.MAX_AP},(_,i)=>'<i class="'+(i<n?'charged':'')+'"></i>').join('')+'</span>';
+ function top(){
+  const inQuest=['brief','search','bag','report'].includes(s.view),count=Object.keys(s.medals).length;
+  return '<header class="top"><div class="brand"><span class="crest" aria-hidden="true">◆</span><div><b>RAG GUILD</b><small>모험가 길드 · 3.0</small></div></div><div class="topright">'+(inQuest?'<span class="resource">탐색력 '+R().ap+'/'+Wolf.MAX_AP+pips(R().ap)+'</span>'+btn('길드로','home','ghost'):'<span class="resource"><span aria-hidden="true">✦</span> 인장 '+count+'/3</span>'+link('기존 길드 2.1','legacy.html'))+'</div></header>'
+ }
+ function steps(){
+  const i=['brief','search','bag','report'].indexOf(s.view);
+  const labels=['의뢰','탐색','가방','결과'];
+  return '<nav class="steps" aria-label="의뢰 진행">'+labels.map((x,j)=>'<span class="'+(j===i?'on':j<i?'done':'')+'" '+(j===i?'aria-current="step"':'')+'><b>'+(j<i?'✓':j+1)+'</b>'+x+'</span>').join('')+'</nav>'
+ }
+ const scene=(variant,text)=>'<div class="scene '+variant+'"><div class="scene-caption">'+text+'</div></div>';
+ const foot=()=>'<footer class="foot"><span>교육용 시뮬레이션 · 외부 AI 호출 없음</span>'+link('기술 도구와 기존 본편','legacy.html')+'</footer>';
+ function lobby(){
+  let resumable=!!s.resume&&!!R()&&!!M()&&s.resume!=='report';
+  return '<section class="hall-hero"><div class="halo"></div><div class="hero-inside"><div class="eyebrow">모험가 길드 · 은빛 숲</div><h1>기록의 수호자</h1><p>모험가의 운명은<br>길드의 정보에 달려 있습니다.</p><div class="hero-npc">'+npc(0,'리아','길드장님, 은랑의 습격으로 토벌대가 도움을 요청했어요!')+'</div>'+btn(resumable?'진행 중인 원정 이어하기':s.medals.now?'은랑 의뢰 다시 도전':'첫 의뢰 수락',resumable?'resume':'begin','gold',resumable?'':'data-id="now"')+'</div></section>'+
+   '<section class="lobby-board"><div class="section-head"><div><small>접수된 의뢰</small><h2>원정 게시판</h2></div>'+btn('원정 일지','history','ghost')+'</div><div class="mission-grid">'+Wolf.missions.map((m,i)=>{
+    const open=Wolf.unlocked(s,m.id),grade=s.medals[m.id]||0;
+    return '<article class="mission-card '+(!open?'locked':'')+'">'+scene(i===0?'forest':'archive',grade?med(grade)+' 인장':open?'의뢰 접수 가능':'잠김')+'<div class="mission-content"><small>'+m.place+'</small><h3>'+m.title+'</h3><p>'+m.goal+'</p>'+btn(open?(grade?'다시 도전':'의뢰 확인'):'이전 의뢰 성공 시 해금','begin',open?'secondary':'ghost','data-id="'+m.id+'" '+(!open?'disabled':''))+'</div></article>'
+   }).join('')+'</div></section>'+foot()
+ }
+ function brief(){
+  const m=M();
+  return steps()+'<section class="brief-layout"><div class="brief-scene '+(m.id==='now'?'forest':'archive')+'"><div class="scene-caption">'+m.place+'</div></div><article class="paper brief">'+title('새 의뢰 · '+m.place,m.title)+npc(m.id==='now'?7:6,m.id==='now'?'토벌대장 루크':'왕실 감사관',m.brief)+'<div class="goal"><span>원정 목표</span><strong>'+m.goal+'</strong></div><div class="brief-rules"><div><b>'+Wolf.MAX_AP+'</b><small>탐색 행동력</small></div><div><b>160</b><small>가방 용량</small></div><div><b>✦</b><small>원정 인장</small></div></div><p class="subtle">어떤 기록을 찾고 전달할지 직접 판단하세요. 실패해도 행동력을 회복해 다시 도전할 수 있습니다.</p>'+btn('탐색가 파견 준비','enter','gold wide')+'</article></section>'+foot()
+ }
+ const options=(values,current)=>values.map(([v,label])=>'<option value="'+v+'" '+(String(v)===String(current)?'selected':'')+'>'+label+'</option>').join('');
+ function searchView(){
+  const m=M(),r=R(),c=r.config,price=Wolf.actionCost(c);
+  return steps()+'<div class="field-head"><div class="field-art forest"></div>'+title(m.title,'기록을 탐색하자')+'<p class="objective">'+m.goal+'</p></div>'+
+  '<div class="field-grid"><section class="paper control"><div class="section-head"><h2>탐색 작전</h2>'+portrait(5)+'</div><form id="searchForm"><label for="query">검색어 <small>Query</small></label><input id="query" name="query" type="text" maxlength="90" required value="'+E(c.query)+'" placeholder="검색할 대상과 조건">'+
+  '<fieldset><legend>검색 방식</legend><div class="choices">'+Wolf.modeNames.map((x,i)=>'<label class="choice"><input type="radio" name="method" value="'+i+'" '+(c.method===i?'checked':'')+'><span><b>'+x+'</b><small>'+['BM25 · 1 AP','Vector · 1 AP','Hybrid · 2 AP'][i]+'</small></span></label>').join('')+'</div></fieldset>'+
+  '<div class="form-pair"><div><label for="k">최대 후보 <small>Top-K</small></label><select name="k" id="k">'+options([1,2,3,4,5].map(x=>[x,x+'개'+(x>3?' (+1 AP)':'')]),c.k)+'</select></div><div><label for="filter">발행 연도</label><select name="filter" id="filter">'+options([[0,'모든 판본'],[1024,'1024년'],[1023,'1023년']],c.filter)+'</select></div></div>'+
+  '<label class="check"><input type="checkbox" name="rerank" '+(c.rerank?'checked':'')+'><span>후보 재정렬 <small>+1 AP · 최신판 가중치</small></span></label>'+
+  '<button class="btn gold wide" type="submit" id="sendSearch" '+(price>r.ap?'disabled':'')+'>탐색가 파견 · '+price+' AP</button><p class="form-note" id="searchPrice" aria-live="polite">남은 행동력 '+r.ap+' · 파견 비용 '+price+'</p></form>'+
+  '<details><summary>레온의 조언</summary><p>키워드는 정확한 단어에 강하고, 의미 검색은 사전에 연결된 다른 표현을 찾습니다. Top-K는 최대 후보 수입니다. 재정렬은 가져온 후보 내에서만 작동합니다.</p><p>높은 유사도 점수는 정답 확률이 아닙니다.</p></details></section>'+
+  '<section class="paper result-col"><div class="section-head"><div><small>탐색가의 보고</small><h2>발견한 기록</h2></div><span class="tag">'+r.hits.length+'개</span></div>'+
+  (r.searches?'<p class="last-config">'+E(r.last.query)+' · '+Wolf.modeNames[r.last.method]+' · K '+r.last.k+' · '+(r.last.filter?r.last.filter+'년':'모든 판본')+(r.last.rerank?' · 재정렬':'')+'</p><p class="subtle">'+r.ranked+'개가 문턱을 통과했습니다. 결과는 마지막 파견 기준입니다.</p>'+
+   (r.hits.length?r.hits.map((x,i)=>record(x,i,false)).join(''):'<div class="empty"><span>◇</span><b>기록을 발견하지 못했어요.</b><p>검색어 또는 검색 조건을 바꾸어 다시 시도할 수 있습니다.</p></div>')+
+   '<div class="actions">'+btn('근거 구성하기 →','bag','gold wide')+'</div>':
+   '<div class="empty"><span>⌕</span><b>아직 탐색가가 출발하지 않았습니다.</b><p>검색 전략을 정하고 파견해 보세요.</p></div>')+
+  (r.ap===0?'<p class="subtle">행동력을 모두 사용했습니다. 마지막 결과로 의뢰를 진행하거나 이번 시도를 재정비할 수 있어요.</p>'+btn('탐색 재정비','retry','ghost'):'')+'</section></div>'+foot()
+ }
+ function record(x,i,isBag){
+  const isPacked=isBag&&R().packed.includes(x.id);
+  const inner='<div class="slip-top"><span class="ordinal">'+(i+1)+'</span><div><strong>'+E(x.title)+'</strong><small>'+x.year+'년 · p.'+x.page+'</small></div><span class="score">'+(R().last?.rerank?x.relevance:x.score).toFixed(2)+'</span></div><p>'+E(x.text)+'</p><div class="slip-bottom"><span>용량 '+x.weight+'칸</span>'+(isBag?'<span class="pack-label">'+(isPacked?'✓ 담긴 기록':'＋ 가방에 담기')+'</span>':'<span>의미 '+x.sim.toFixed(2)+'</span>')+'</div>';
+  return isBag?'<button type="button" class="slip selectable '+(isPacked?'packed':'')+'" data-act="pack" data-id="'+E(x.id)+'" aria-pressed="'+isPacked+'">'+inner+'</button>':'<article class="slip">'+inner+'</article>'
+ }
+ function bag(){
+  const m=M(),r=R(),b=Wolf.budget(s),rows=Wolf.selected(s),pct=Math.min(100,b.used/b.capacity*100);
+  const conflicting=rows.some(x=>x.year===1023&&/약점은/.test(x.text))&&rows.some(x=>x.year===1024&&/약점은/.test(x.text));
+  return steps()+'<div class="field-head bag-head"><div class="field-art satchel-art"></div>'+title(m.title,'마법 가방을 꾸리자')+'<p class="objective">'+m.goal+'</p></div>'+
+   '<div class="field-grid bag-grid"><section class="paper capacity"><div class="section-head"><h2>마법 가방</h2><span class="tag '+(b.left<0?'danger-tag':'')+'">'+b.used+' / '+b.capacity+'</span></div><div class="bag-meter '+(b.left<0?'over':'')+'" role="meter" aria-label="가방 용량" aria-valuemin="0" aria-valuemax="'+b.capacity+'" aria-valuenow="'+Math.min(b.used,b.capacity)+'"><i style="width:'+100*b.fixed/b.capacity+'%"></i><b style="width:'+Math.min(100*b.context/b.capacity,100-100*b.fixed/b.capacity)+'%"></b></div><div class="meter-legend"><span>기본 '+b.fixed+'칸</span><span>근거 '+b.context+'칸</span><strong class="'+(b.left<0?'warn':'')+'">'+(b.left<0?Math.abs(b.left)+'칸 초과':b.left+'칸 남음')+'</strong></div>'+
+   npc(0,'리아','가방에 담긴 기록만 읽고 답할게요. 필요 없는 기록을 남겨 두는 것도 실력이랍니다.')+
+   '<div class="selected-list"><h3>담긴 기록 · '+rows.length+'개</h3>'+(rows.length?rows.map(x=>'<button class="chip" data-act="pack" data-id="'+E(x.id)+'" type="button" aria-label="'+E(x.title)+' 빼기">'+E(x.title)+' <span>×</span></button>').join(''):'<p class="subtle">아직 담긴 기록이 없습니다.</p>')+'</div>'+
+   (conflicting?'<p class="warning">서로 다른 연도의 약점 기록이 담겨 있습니다. 의뢰에 두 판본이 모두 필요한지 확인하세요.</p>':'')+
+   '<details><summary>용량 계산 · Context Window</summary><p>질문, 지시, 답변 예약과 출처를 포함한 교육용 토큰 계산입니다. 실제 모델의 토큰 수와 다릅니다.</p><p>기본 지시: '+E(b.prompt)+'</p></details></section>'+
+   '<section class="paper result-col"><div class="section-head"><div><small>마지막 탐색 결과</small><h2>근거 카드</h2></div><span class="tag">'+r.hits.length+'개</span></div><p class="subtle">기록을 눌러 담거나 빼세요. 검색 순위대로 리아에게 전달됩니다.</p>'+
+   (r.hits.length?r.hits.map((x,i)=>record(x,i,true)).join(''):'<div class="empty"><b>가방에 담을 기록이 없습니다.</b><p>다시 탐색하거나 현재 근거 부족을 보고할 수 있습니다.</p></div>')+
+   '<div class="dispatch"><div class="dispatch-info"><strong>'+rows.length+'개 전달 · '+b.used+'/'+b.capacity+'칸</strong><small>'+(!rows.length?'근거가 없으면 답변이 보류됩니다.':b.left<0?'가방의 용량이 초과되었습니다.':'판본과 내용을 다시 확인하세요.')+'</small></div><div class="actions">'+btn('다시 탐색','search','secondary')+btn('원정 출발 →','dispatch','gold')+'</div></div></section></div>'+foot()
+ }
+ const reasonNames={retrieval:'검색 누락',context:'근거 전달 누락',generation:'판본 충돌 또는 해석 실패',capacity:'가방 용량 초과',citation:'출처 오류',success:'검증 완료'};
+ const reportStatus=x=>x.win?(x.grade===2?'대성공':'성공'):(x.reason==='capacity'?'전달 중단':x.mission==='now'&&x.answer?.includes('마법')&&!x.correct?'원정 철수':x.mission&&x.mission!=='now'?'검수 반려':'원정 보류');
+ function report(){
+  const m=M(),r=R(),x=r.result;
+  const status=reportStatus(x);
+  const flags=[['검색',x.retrieved],['근거 전달',x.included&&x.budget.left>=0],['답변',x.correct&&x.budget.left>=0],['출처',x.correct&&x.cited&&x.budget.left>=0]];
+  return steps()+'<section class="report-scene '+(m.id==='now'?'forest':'archive')+' '+(x.win?'victory':'retreat')+'"><div class="scene-caption">'+m.place+' · 제'+x.number+'차 보고</div>'+traveler()+'<div class="stamp '+(x.win?'won':'lost')+'"><span>'+ (x.win?'✦':'!')+'</span>'+status+'</div></section>'+
+    '<section class="paper report-box"><div class="report-title"><div><small>'+m.title+'</small><h1 class="'+(x.win?'win-text':'warn')+'">'+status+'</h1><p>'+ (x.win?(x.grade===2?'금빛 인장 · 필요한 기록과 비용을 최적화했습니다.':'은빛 인장 · 정확한 답변을 전달했습니다.'):'실패 원인을 확인하고 다시 도전하세요.')+'</p></div><div class="seal '+(x.win?'won':'lost')+'">'+(x.win?'✦':'!')+'</div></div>'+
+    npc(m.id==='now'?7:6,m.id==='now'?'토벌대장 루크':'왕실 감사관',x.win?m.success:(status==='원정 철수'&&m.id==='now'?'잘못된 판본에서 마법을 선택해 돌아왔소. 정보의 시점을 다시 살펴봐 주시오.':m.fail))+
+    '<div class="answer"><small>리아의 답변 · 모의 생성</small><strong>'+E(x.answer)+'</strong>'+(x.sources.length&&x.budget.left>=0?x.sources.map(y=>'<p>'+E(y.title)+' · '+y.year+'년 · p.'+y.page+'</p>').join(''):'<p>확정한 인용 없음</p>')+'</div>'+
+    '<div class="flags">'+flags.map(([t,ok])=>'<div class="'+(ok?'flag-ok':'flag-no')+'"><span>'+ (ok?'✓':'×')+'</span><b>'+t+'</b></div>').join('')+'</div>'+
+    '<div class="metrics"><div><small>탐색 행동력</small><b>'+x.spent+'/'+Wolf.MAX_AP+'</b></div><div><small>가방 용량</small><b>'+x.budget.used+'/'+x.budget.capacity+'</b></div><div><small>전달한 기록</small><b>'+x.selected+'개</b></div></div>'+
+    (x.win?'<div class="goal reward"><span>원정 보상</span><strong>'+ (x.improved?med(x.grade)+' '+m.reward.replace('금빛 ','')+' 획득':'기존 최고 인장 유지')+'</strong><p>'+(m.id==='now'?'왕실 서고의 과거 기록 의뢰가 해금되었습니다.':m.id==='past'?'두 도감 비교 의뢰가 해금되었습니다.':'은랑의 세 가지 의뢰를 완료했습니다.')+'</p>'+ (x.grade===1?'<p>금빛 인장 도전: 불필요한 카드 없이 3 AP 이내로 정확한 근거를 찾아보세요.</p>':'')+'</div>':
+      '<div class="diagnosis"><small>오류 분석 · '+reasonNames[x.reason]+'</small><h3>'+Wolf.failure[x.reason][0]+'</h3>'+(r.hint?'<p>'+Wolf.failure[x.reason][r.hint]+'</p>':'')+btn(r.hint===2?'상세 조언 확인 완료':'동료에게 조언 요청','hint','secondary',r.hint===2?'disabled':'')+'</div>')+
+    (x.prior?'<div class="compare"><h3>직전 시도와 비교</h3><div><span>이전</span><b>'+reportStatus(x.prior)+'</b><span>'+x.prior.spent+' AP · '+x.prior.budget.used+'칸</span></div><div><span>이번</span><b>'+status+'</b><span>'+x.spent+' AP · '+x.budget.used+'칸</span></div></div>':'')+
+    '<details><summary>원정 분석 · 실제 RAG에서는?</summary><p>검색기는 후보를 반환하고, 선택된 기록은 Context로 전달됩니다. 안내원은 전달된 정보만 규칙으로 읽었습니다. 실제 신경망 임베딩과 LLM 대신 사전 기반 벡터와 규칙 기반 생성기를 사용합니다.</p><p>행동력은 게임 자원이며 실제 검색 비용은 아닙니다. 점수는 정답 확률이 아닙니다.</p></details>'+
+    '<div class="actions">'+btn(x.win?'더 효율적으로 도전':'전략을 바꿔 재도전','retry',x.win?'secondary':'gold')+btn('길드로 돌아가기','home',x.win?'gold':'secondary')+'</div></section>'+foot()
+ }
+ function history(){
+  return '<section class="paper journal"><div class="section-head"><h1>원정 일지</h1>'+btn('닫기','home','ghost')+'</div>'+
+  (s.history.length?s.history.map(x=>'<article class="journal-row"><span class="mini-scene forest"></span><div><small>제'+x.number+'차 · '+Wolf.mission(x.mission).title+'</small><b>'+E(x.answer)+'</b><small>'+x.spent+' AP · '+x.budget.used+'/'+x.budget.capacity+'칸</small></div><span class="tag '+(x.win?'':'danger-tag')+'">'+reportStatus(x)+'</span></article>').join(''):'<p>아직 완료한 원정이 없습니다.</p>')+'</section>'+foot()
+ }
+ function render(resetScroll=true,focusId=null){
+  const v=s.view;
+  root.innerHTML=top()+(v==='lobby'?lobby():v==='brief'?brief():v==='search'?searchView():v==='bag'?bag():v==='report'?report():history());
+  if(notice){const box=document.createElement('div');box.className='notice';box.setAttribute('role','status');box.textContent=notice;root.querySelector('header').after(box)}
+  if(resetScroll)window.scrollTo(0,0);
+  if(focusId){const same=[...root.querySelectorAll('button[data-act="pack"]')].find(b=>b.dataset.id===focusId&&b.classList.contains('selectable'));same?.focus({preventScroll:true})}
+  if(v==='search')updateCost();
+ }
+ function getConfig(form){const d=new FormData(form);return {query:d.get('query'),method:+d.get('method'),k:+d.get('k'),filter:+d.get('filter'),rerank:d.has('rerank')}}
+ function updateCost(){
+  const f=document.getElementById('searchForm');if(!f)return;
+  const c=Wolf.config(getConfig(f)),price=Wolf.actionCost(c),n=R().ap;
+  document.getElementById('sendSearch').textContent='탐색가 파견 · '+price+' AP';
+  document.getElementById('sendSearch').disabled=price>n;
+  document.getElementById('searchPrice').textContent='남은 행동력 '+n+' · 파견 비용 '+price;
+ }
+ root.addEventListener('input',e=>{if(e.target.closest('#searchForm')){R().config=Wolf.config(getConfig(e.target.closest('form')));save();updateCost()}});
+ root.addEventListener('change',e=>{if(e.target.closest('#searchForm')){R().config=Wolf.config(getConfig(e.target.closest('form')));save();updateCost()}});
+ root.addEventListener('submit',e=>{
+  if(e.target.id!=='searchForm')return;e.preventDefault();notice='';
+  const res=Wolf.search(s,getConfig(e.target));
+  if(res.error)notice=res.error;save();render(false);
+  if(res.ok&&window.innerWidth<780)root.querySelector('.result-col')?.scrollIntoView({block:'start',behavior:'auto'});
+ });
+ root.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+  const act=t.dataset.act,id=t.dataset.id;notice='';
+  if(act==='begin'){s.resume=null;Wolf.begin(s,id)}
+  else if(act==='resume'){s.view=s.resume;s.resume=null}
+  else if(act==='enter'){if(s.view==='brief')s.view='search'}
+  else if(act==='bag'){if(!Wolf.openBag(s))return}
+  else if(act==='search'){if(!Wolf.backSearch(s))return}
+  else if(act==='pack'){if(!Wolf.toggle(s,id))return;save();render(false,id);return}
+  else if(act==='dispatch'){if(!Wolf.dispatch(s))return;s.resume=null}
+  else if(act==='retry'){
+   if(s.view==='search'&&R().searches){notice='행동력을 회복하고 검색을 다시 시작합니다. 이전 후보는 사라집니다.'}
+   Wolf.retry(s);s.resume=null
+  }
+  else if(act==='hint'){Wolf.clue(s);save();render(false);return}
+  else if(act==='home'){if(['brief','search','bag'].includes(s.view))s.resume=s.view;s.view='lobby'}
+  else if(act==='history'){s.view='history'}
+  save();render();
+ });
+ // History is a non-destructive view; restore it to lobby on the next load.
+ render();
+})();
