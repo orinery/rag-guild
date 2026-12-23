@@ -1,4 +1,4 @@
-// RAG GUILD 3.1 — deterministic, browser-only expedition rules.
+// RAG GUILD 3.2 — deterministic, browser-only expedition rules.
 const Wolf=(()=>{
  'use strict';
  const MAX_AP=5, KEY='ragGuildWolf30', VERSION=1;
@@ -9,37 +9,37 @@ const Wolf=(()=>{
  ,...Archive31.tasks
  ];
  const modeNames=['키워드','의미','혼합'];
- const fresh=()=>({version:VERSION,view:'lobby',mission:null,run:null,medals:{},history:[],serial:0});
+ const fresh=()=>({version:VERSION,view:'lobby',mission:null,run:null,medals:{},history:[],serial:0,guild:{facilities:[],bonds:{}}});
  const defaultConfig=id=>({query:missions.find(m=>m.id===id).query,method:0,k:3,filter:0,rerank:false,min:10});
  const mission=id=>missions.find(m=>m.id===id);
- const unlocked=(s,id)=>id==='now'||id==='past'&&!!s.medals.now||id==='compare'&&!!s.medals.past||id==='harbor'||id==='bell'&&!!s.medals.harbor||id==='cargo'&&!!s.medals.bell;
+ const unlocked=(s,id)=>id==='now'||id==='past'&&!!s.medals.now||id==='compare'&&!!s.medals.past||id==='harbor'||id==='bell'&&!!s.medals.harbor||id==='cargo'&&!!s.medals.bell||['frost','moon','royal'].includes(id)&&Guild32.canRegion(s,id);
  const restore=raw=>{
   try{
-   let x=JSON.parse(raw),valid=['lobby','brief','prep','search','bag','report','history'];
+   let x=JSON.parse(raw),valid=['lobby','brief','prep','search','bag','report','history','guild','roster','map'];
    if(!x||x.version!==VERSION||!valid.includes(x.view)||!x.medals||!Array.isArray(x.history))return fresh();
-   if(x.view==='history')x.view='lobby';
-   if(x.view!=='lobby'&&(!mission(x.mission)||!x.run||!Array.isArray(x.run.hits)||!Array.isArray(x.run.packed)))return {...fresh(),medals:x.medals,history:x.history};
-   return x;
+   if(['history','guild','roster','map'].includes(x.view))x.view='lobby';
+   if(x.view!=='lobby'&&(!mission(x.mission)||!x.run||!Array.isArray(x.run.hits)||!Array.isArray(x.run.packed)))return {...fresh(),medals:x.medals,history:x.history,guild:x.guild};
+   return Guild32.sync(x);
   }catch{return fresh()}
  };
  function begin(s,id){
   if(!mission(id)||!unlocked(s,id))return false;
-  s.view='brief';s.mission=id;s.run={ap:MAX_AP,searches:0,config:defaultConfig(id),last:null,hits:[],ranked:0,packed:[],result:null,hint:0};if(mission(id).prep)s.run.archive=Archive31.make(id);return true;
+  s.view='brief';s.mission=id;s.run={ap:MAX_AP,searches:0,config:defaultConfig(id),last:null,hits:[],ranked:0,packed:[],result:null,hint:0};if(mission(id).prep)s.run.archive=Archive31.make(id,Guild32.tools(s));Guild32.sync(s);return true;
  }
  function retry(s){
   if(!mission(s.mission))return false;
-  const id=s.mission,last=s.run?.last,archive=s.run?.archive,reason=s.run?.result?.reason;
-  begin(s,id);if(archive)s.run.archive=archive;s.view=archive&&['parsing','chunking','index','citation'].includes(reason)?'prep':'search';if(s.view==='prep')archive.stage=reason==='chunking'?'chunk':reason==='index'?'index':'parse';if(last)s.run.config={...last};return true;
+  const id=s.mission,last=s.run?.last,archive=s.run?.archive,reason=s.run?.result?.reason,companion=s.run?.companion;
+  begin(s,id);if(archive)s.run.archive=archive;s.run.companion=companion;Guild32.sync(s);s.view=archive&&['parsing','chunking','index','citation'].includes(reason)?'prep':'search';if(s.view==='prep')archive.stage=reason==='chunking'?'chunk':reason==='index'?'index':'parse';if(last)s.run.config={...last};return true;
  }
- function config(v){
+ function config(v,s){
   return {query:String(v.query??'').trim().slice(0,90),method:[0,1,2].includes(+v.method)?+v.method:0,
    k:[1,2,3,4,5].includes(+v.k)?+v.k:3,filter:[0,1023,1024].includes(+v.filter)?+v.filter:0,
-   rerank:v.rerank===true,min:10};
+   rerank:v.rerank===true,min:s&&Guild32.has(s,'stars')&&Number.isFinite(+v.min)?Math.max(0,Math.min(100,Math.round(+v.min))):10};
  }
  const actionCost=c=> (c.method===2?2:1)+(c.k>3?1:0)+(c.rerank?1:0);
  function search(s,draft){
   if(s.view!=='search')return {error:'먼저 검색 작업대로 이동하세요.'};
-  const c=config(draft),r=s.run,price=actionCost(c);
+  const c=config(draft,s),r=s.run,price=actionCost(c);
   r.config=c;
   if(!/[가-힣a-z0-9]/i.test(c.query))return {error:'검색할 말을 입력해 주세요.'};
   if(r.ap<price)return {error:'행동력이 부족합니다. 기존 후보를 활용하거나 재정비하세요.'};
@@ -87,11 +87,12 @@ const Wolf=(()=>{
  }
  function dispatch(s){
   if(s.view!=='bag')return null;
-  const result=evaluate(s),id=s.mission;
+  const result=evaluate(s),id=s.mission,had=!!s.medals[id],rep=Guild32.reputation(s),oldRegions=Guild32.regions.filter(x=>x.ready(s)).map(x=>x.id),oldFacilities=Guild32.facilities.filter(x=>x.ready(s)).map(x=>x.id);
   s.serial=(s.serial||0)+1;
   const prior=s.history.find(x=>x.mission===id);
   const improved=result.win&&result.grade>(s.medals[id]||0);
   if(result.win)s.medals[id]=Math.max(s.medals[id]||0,result.grade);
+  Object.assign(result,{gold:result.win&&!had?40:0,reputation:Guild32.reputation(s)-rep,rank:Guild32.rank(s),newRegions:Guild32.regions.filter(x=>x.ready(s)&&!oldRegions.includes(x.id)).map(x=>x.title),newFacilities:Guild32.facilities.filter(x=>x.ready(s)&&!oldFacilities.includes(x.id)).map(x=>x.name),companion:s.run.companion,bondNew:result.win&&Guild32.addBond(s,s.run.companion,id)});
   s.run.result={...result,number:s.serial,improved,prior:prior?{win:prior.win,reason:prior.reason,spent:prior.spent,budget:prior.budget,grade:prior.grade,mission:prior.mission,answer:prior.answer,correct:prior.correct}:null};
   s.history.unshift({...result,number:s.serial});s.history=s.history.slice(0,30);
   s.view='report';return s.run.result;

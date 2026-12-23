@@ -1,0 +1,40 @@
+const fs=require('node:fs');
+const source=['engine','satchel','archive31','guild-growth32','wolf-engine'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n');
+new Function('console',source+'\n('+(()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
+ let s=Wolf.restore(JSON.stringify({version:1,view:'lobby',mission:null,run:null,medals:{now:2,harbor:1},history:[],serial:0}));
+ ok(Guild32.wallet(s)===180&&Guild32.rank(s)==='D','migrates old medals and first clear gold');
+ ok(Wolf.unlocked(s,'frost')&&!Wolf.unlocked(s,'moon')&&!Wolf.unlocked(s,'royal'),'region gates');
+ ok(Guild32.buy(s,'split')&&Guild32.buy(s,'stars')&&!Guild32.buy(s,'split')&&!Guild32.buy(s,'storage')&&Guild32.wallet(s)===50,'facility prerequisites, unique spend');
+ ok(Wolf.config({min:100},s).min===100&&Wolf.config({min:100},Wolf.fresh()).min===10,'threshold unlock');
+ Wolf.begin(s,'now');ok(Guild32.choose(s,5),'choose Leon');s.view='search';
+ Wolf.search(s,{query:'은랑 취약',method:1,k:5,min:100});ok(!s.run.hits.length,'threshold changes candidates');
+ Wolf.search(s,{query:'은랑 취약',method:1,k:5,min:10});let before=s.run.hits.map(x=>x.id).sort().join();
+ ok(Guild32.ability(s).ok&&s.run.hits.map(x=>x.id).sort().join()===before&&Guild32.ability(s).error,'reranker keeps candidates once');
+ Wolf.openBag(s);for(const x of s.run.hits.filter(x=>x.year===1024&&x.text.includes('번개 마법')))Wolf.toggle(s,x.id);
+ let actual=Wolf.dispatch(s);ok(actual.win&&actual.gold===0&&actual.bondNew,'no repeated gold, unique bond');
+ Wolf.retry(s);Wolf.search(s,{query:'은랑 취약',method:1,k:3,filter:1024});Wolf.openBag(s);for(const x of s.run.hits.filter(x=>x.text.includes('번개 마법')))Wolf.toggle(s,x.id);
+ actual=Wolf.dispatch(s);ok(actual.win&&!actual.bondNew&&actual.gold===0,'no repeat bond');
+ Wolf.begin(s,'harbor');ok(Guild32.choose(s,1),'choose Moka');s.view='prep';let w=s.run.archive;
+ ok(Guild32.ability(s).ok&&Archive31.parse(w.focus,w.draft[w.focus]).year===1024,'extract real metadata');
+ ok(Archive31.mutate(w,w.focus,'mode','paired'),'paired mode unlock');
+ const no=Archive31.make('harbor');ok(!Archive31.mutate(no,no.focus,'mode','paired'),'paired locked');
+ Wolf.begin(s,'frost');ok(Guild32.choose(s,3),'choose Elin');s.view='search';ok(Guild32.ability(s).ok&&s.run.config.query.includes('얼음 동굴'),'query expanded');
+ s.medals.bell=2;s.medals.cargo=2;ok(Guild32.buy(s,'storage'),'storage enabled');
+ for(const id of ['frost','moon','royal']){
+  ok(Wolf.begin(s,id),'new region unlocked '+id);s.view='prep';w=s.run.archive;const m=Wolf.mission(id);
+  ok(w.cap===22,'installed index capacity');
+  for(const t of Archive31.tiles(m.damaged))Archive31.mutate(w,m.damaged,'assign',[t.id,t.kind]);
+  Archive31.mutate(w,m.damaged,'mode','line');
+  for(const i of m.unindexed)ok(Archive31.register(w,i).ok,'index two docs '+id);
+  s.view='search';const c={query:m.query,method:2,k:5,filter:id==='royal'?0:1024,min:10};ok(Wolf.search(s,c).ok,'search '+id);Wolf.openBag(s);
+  const targets=s.run.hits.filter(x=>Object.values(m.sources).includes(x.i)&&(/필수 장비는|입구 조건은|입장 조건은|입장 대상은|통행료 \| 성인/.test(x.text)));
+  ok(targets.length===2,'two needed sources '+id);Wolf.toggle(s,targets[0].id);ok(!Wolf.evaluate(s).win,'one source insufficient');
+  Wolf.toggle(s,targets[1].id);let r=Wolf.dispatch(s);ok(r.win&&r.sources.length===2&&r.grade===2&&r.gold===40&&r.budget.left>=0,'new quest verified '+id);
+  if(id==='royal')ok(r.answer==='22G → 25G (+3G)','calculated change');
+ }
+ ok(Guild32.done(s)===7&&Guild32.rank(s)==='A','rank progression');
+ const restored=Wolf.restore(JSON.stringify(s));ok(Guild32.has(restored,'storage')&&restored.medals.royal===2&&restored.run.archive.cap===22,'growth persistence');
+ let t=Wolf.fresh();t.medals={harbor:2};Wolf.begin(t,'harbor');Guild32.choose(t,4);t.view='prep';w=t.run.archive;for(const tile of Archive31.tiles(w.focus))Archive31.mutate(w,w.focus,'assign',[tile.id,tile.kind]);Archive31.mutate(w,w.focus,'mode','line');w.stage='index';ok(Guild32.ability(t).ok&&w.index[w.focus]&&!Archive31.pending(w,w.focus),'batch indexes actual snapshot');
+ console.log('Passed 3.2 progression, economy, unlocks, actual specialists, migration and three multi-source quests.');
+}).toString()+')()')(console);
